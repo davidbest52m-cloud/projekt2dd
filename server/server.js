@@ -174,8 +174,7 @@ io.on('connection', socket => {
     const code = normCode(msg && msg.code);
     if (code.length !== CODE_LEN) { noteJoinFail(ip); return ack({ ok: false, error: 'bad_code' }); }
     const room = rooms.get(code);
-    if (!room || room.type !== 'private') { noteJoinFail(ip) 
-      return ack({ ok: false, error: 'not_found' }); }
+    if (!room || room.type !== 'private') { noteJoinFail(ip); return ack({ ok: false, error: 'not_found' }); }
     ack(enterRoom(socket, room, hello));
   });
 
@@ -221,4 +220,4 @@ setInterval(() => {
 server.listen(PORT, '0.0.0.0', () => console.log(`Питбайк вилли: сервер запущен на порту ${server.address().port}`));
 
 module.exports = { server, io, rooms, MAX_PLAYERS };
-                
+            
