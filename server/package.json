@@ -1,0 +1,21 @@
+{
+  "name": "pitbike-wheelie-server",
+  "version": "1.0.0",
+  "description": "Мультиплеер-сервер для игры «Питбайк вилли» (Node.js + Socket.IO)",
+  "main": "server.js",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/test.js && node test/regression.test.js",
+    "test:browser": "node test/browser-check.js"
+  },
+  "dependencies": {
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.7.5"
+  }
+}
