@@ -924,7 +924,8 @@ function stepRemote(e,dt){
   const PK=(POSES[e.vid]||POSE_K),pk=(t,y)=>t==='noh'?'noh'+y:(e.vid==='g2'&&t==='stand'&&y?'stand1':t);
   const tr=PK[pk(T.tr,T.sy)]?T.tr:'sit',sy=PK[pk(T.tr,T.sy)]?T.sy:0;      /* поза, которой нет у этого транспорта, не должна ронять отрисовку */
   if(!e.init){e.init=1;Object.assign(s,{x:T.x,v:T.v,a:T.a,sr:T.sr,sf:T.sf,lean:T.ln,grip:T.gp,fly:T.fl,trick:tr,style:sy,leg:T.lg,lg:T.lg});s.from=(POSES[e.vid]||POSE_K).sit.slice()}
-  const k=Math.min(1,dt*14),age=Math.min(.25,(performance.now()-e.rt)/1000),px=T.x+(T.cr?0:(T.d<0?-1:1)*T.v*age);e.dir=T.d<0?-1:1;
+  const k=Math.min(1,dt*14),age=Math.min(.25,(performance.now()-e.rt)/1000);if(e.lt!==T){if(e.lt&&T.v>1&&Math.abs(T.x-e.lx)>.02)e.dir=T.x>e.lx?1:-1;else if(T.d)e.dir=T.d<0?-1:1;e.lt=T;e.lx=T.x}if(!e.dir)e.dir=1;
+  const px=T.x+(T.cr?0:e.dir*T.v*age);
   if(Math.abs(px-s.x)>25||(s.crash&&!T.cr))s.x=px;else s.x+=(px-s.x)*k;      /* предсказание между снимками + сглаживание */
   for(const[a,b]of[['v','v'],['a','a'],['sr','sr'],['sf','sf'],['lean','ln'],['grip','gp'],['fly','fl']])s[a]+=(T[b]-s[a])*k;
   s.th=T.th;s.br=T.br;s.wm=!!T.wm;s.leg=T.lg;s.crash=T.cr?1:0;
