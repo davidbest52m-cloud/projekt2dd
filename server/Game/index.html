@@ -251,7 +251,7 @@ function dust(x,y,n,c){for(let i=0;i<n;i++)st.parts.push({x,y,vx:-1-Math.random(
 function update(dt){
   if(timeMode==='auto')tp=(tp+dt/110)%1;
   if(st.crash){
-    st.crash+=dt;st.v=Math.max(0,st.v-7*dt);st.x+=st.v*dt;
+    st.crash+=dt;st.v=Math.max(0,st.v-7*dt);st.x+=dir*st.v*dt;
     if(st.a<2.45){st.w+=6*dt;st.a=Math.min(2.45,st.a+st.w*dt);if(st.a>=2.45)dust(-.4,.1,25,'#b59a77')}
     st.fly+=dt;if(st.crash>1.3&&!st.shown){st.shown=1;$('over').hidden=false;$('res').textContent='Ты проехал на заднем колесе '+Math.round(st.dist)+' м. Рекорд: '+Math.round(best)+' м.'}
   }else{
@@ -266,7 +266,7 @@ function update(dt){
     st.th=gas?1:0;
     st.br=inp.brake?1:0;
     let acc=st.th*V.acc*(1-st.v/V.vmax)-st.br*7-(st.v>0?.4+st.v*.03:0);
-    st.v=Math.max(0,st.v+acc*dt);st.x+=st.v*dt;
+    st.v=Math.max(0,st.v+acc*dt);st.x+=dir*st.v*dt;
     let t=-6*Math.sin(BAL-st.a);
     if(st.wm&&st.pull>=.15)t+=st.th*Math.max(0,P.lift*V.lift-st.a*4.2);
     if(st.a>0)t-=st.br*7.5;
@@ -665,7 +665,7 @@ function scooter(withRider){
 }
 
 function draw(){
-  const k=Math.min(1,st.v/27),Z=S*(1-k*.09),gy=H-Math.max(200,H*.27),bx=W/2-Z*.65+k*Z*.22,cam=st.x*1.7;
+  const k=Math.min(1,st.v/27),Z=S*(1-k*.09),gy=H-Math.max(200,H*.27),bx=W/2-Z*.65+k*Z*.22,cam=st.x*dir*1.7;
   const TD=tod(),MP=MAPS[mapId],nd=TD.nd,ang=TD.p*6.2832,e=Math.cos(ang);
   let gr=g.createLinearGradient(0,0,0,gy);gr.addColorStop(0,TD.c[0]);gr.addColorStop(.6,TD.c[1]);gr.addColorStop(1,TD.c[2]);
   g.fillStyle=gr;g.fillRect(0,0,W,gy);
@@ -752,6 +752,10 @@ const VEH={
   thor:{pr:3500,n:'Тор 160',d:'синий бензиновый питбайк, 160 см³',ic:'🔵',R:.29,RF:.29,WB:1.15,acc:6.4,vmax:31,lift:1.05,kick:1.05,susp:1,ev:0,ac:'#ffd21a',wht:'#eef3fb',pl:['#0b3f9e','#1f6fe0','#6fb0ff'],lab:'THOR',tag:'160',eng:'160',fork:'#2a2f3a'},
   rex:{pr:7000,n:'Рекс RX190',d:'красный питбайк, 190 см³, самый злой',ic:'🔴',R:.29,RF:.29,WB:1.15,acc:7.2,vmax:33,lift:1.1,kick:1.15,susp:1,ev:0,ac:'#ffffff',wht:'#f4f1e9',pl:['#6f0b10','#d9232b','#ff6b6b'],lab:'REX',tag:'RX190',eng:'190',fork:'#8a1a1f'},
   volt:{pr:10000,n:'Вольт Про',d:'белый электропитбайк, 96V, жёсткий рывок',ic:'🟢',R:.29,RF:.29,WB:1.15,acc:9.2,vmax:28,lift:1.2,kick:1.15,susp:1,ev:1,ac:'#19d3ff',wht:'#e9eef6',pl:['#aab3c2','#e9eef6','#ffffff'],lab:'VOLT',tag:'PRO',eng:'96V',fork:'#19d3ff'},
+  w01:{pr:2500,n:'Wish 01',d:'электропитбайк, 1500 Вт, до 50 км/ч',ic:'🔋',R:.29,RF:.29,WB:1.15,susp:1,ev:1,acc:5.2,vmax:20,lift:.95,kick:.95,ac:'#ffffff',wht:'#e9eef6',pl:['#1b4f8f','#2f7fd6','#7fb8ff'],lab:'WISH',tag:'01',eng:'60V',fork:'#2a2f3a'},
+  w02:{pr:6000,n:'Wish 02 Pro',d:'электропитбайк, 2500 Вт, до 70 км/ч',ic:'🔌',R:.29,RF:.29,WB:1.15,susp:1,ev:1,acc:7.4,vmax:25,lift:1.08,kick:1.08,ac:'#ffd21a',wht:'#eef3fb',pl:['#12161f','#2a303c','#4a5365'],lab:'WISH',tag:'02 PRO',eng:'72V',fork:'#ffd21a'},
+  w04:{pr:12000,n:'Wish 04 Pro',d:'электропитбайк, 5000 Вт, до 96 км/ч',ic:'🟠',R:.29,RF:.29,WB:1.15,susp:1,ev:1,acc:9.0,vmax:30,lift:1.18,kick:1.15,ac:'#ffffff',wht:'#f4f1e9',pl:['#b84a00','#ff7a0f','#ffb066'],lab:'WISH',tag:'04 PRO',eng:'72V',fork:'#15171c'},
+  bel:{pr:16000,n:'Belluga 004',d:'электромотоцикл White Siberia, 9000 Вт',ic:'🐋',R:.29,RF:.29,WB:1.15,susp:1,ev:1,acc:10,vmax:34,lift:1.25,kick:1.2,ac:'#c58bff',wht:'#e9eef6',pl:['#1a1226','#6a2fc4','#b98bff'],lab:'BELLUGA',tag:'004',eng:'9000W',fork:'#8a4de0'},
   g2:{pr:4000,n:'Электросамокат G2',d:'городской электросамокат',ic:'🛴',R:.16,RF:.16,WB:1.04,acc:3.6,vmax:12,lift:.85,kick:.8,susp:.3,ev:1}
 };
 const TL_PIT={one:'Ванхенд',stand:'Стоя',flam:'Фламинго',cross:'Кросфут',knick:'Кникнок',noh:'No Hand',hand:'Хендраг'},TL_SC={one:'Ванхенд',stand:'Присед',flam:'Фламинго',noh:'No Hand',swap:'Поменять',hand:'Хендраг'};
@@ -797,7 +801,7 @@ function gBike(){const c=$('gcv'),w=c.clientWidth,h=c.clientHeight;if(!w)return;
   try{bike(false)}finally{[g,st,V,vid,R,RF,WB,POSE,tiltG]=sv}}
 function gShow(){const v=VEH[gsel],owned=own.includes(gsel),has=owned||tester,can=money>=v.pr,cur=gsel===vid;
   const row=(n,val,max,t)=>`<div class="st"><span>${n}</span><i><u style="width:${Math.round(val/max*100)}%"></u></i><em>${t}</em></div>`,all=Object.values(VEH);
-  $('ginfo').innerHTML=`<b>${v.n}</b><small>${v.d}</small>`+row('Скорость',topKmh(v),Math.max(...all.map(topKmh)),topKmh(v)+' км/ч')+row('Разгон',v.acc,9.2,v.acc+' м/с²')+row('Отрыв колеса',v.lift,1.2,Math.round(v.lift*100)+'%')+
+  $('ginfo').innerHTML=`<b>${v.n}</b><small>${v.d}</small>`+row('Скорость',topKmh(v),Math.max(...all.map(topKmh)),topKmh(v)+' км/ч')+row('Разгон',v.acc,10,v.acc+' м/с²')+row('Отрыв колеса',v.lift,1.2,Math.round(v.lift*100)+'%')+
    `<div class="st"><span>Двигатель</span><i style="background:none"></i><em>${v.ev?'⚡ '+(v.eng||'электро'):v.eng+' см³'}</em></div><button id="gbuy"${cur||(!has&&!can)?' disabled':''}>${cur?'Выбрано':has?'Выбрать':can?'Купить за $'+v.pr:'Нужно $'+v.pr}</button>`+(has?paintUI(gsel):'');
   for(const e of $('cards').children)e.classList.toggle('cur',e.dataset.v===gsel);gBike()}
 function shopUI(){$('bal').textContent='💰 $'+Math.floor(money)+(tester?' · режим тестера: всё бесплатно':'');
@@ -910,7 +914,7 @@ $('oRoomCode').addEventListener('click',()=>{try{navigator.clipboard.writeText(r
 for(const id of['oCode','oSrv']){const el=$(id);el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();id==='oCode'?doJoin():$('oPub').click()}else if(e.key==='Escape')closeOnl()});el.addEventListener('keyup',e=>e.stopPropagation())}
 /* отправка своего состояния: 20 раз/с, идёт и когда открыт магазин/меню */
 setInterval(()=>{if(!sock||!room||!st)return;const r=x=>Math.round(x*1000)/1000;
-  sock.volatile.emit('state',{x:r(st.x),v:r(st.v),a:r(st.a),sr:r(st.sr),sf:r(st.sf),ln:r(st.lean),gp:r(st.grip),fl:r(st.fly),th:st.th?1:0,br:st.br?1:0,wm:st.wm?1:0,lg:st.leg?1:0,cr:st.crash?1:0,tr:st.trick,sy:st.style,vh:vid})},50);
+  sock.volatile.emit('state',{x:r(st.x),v:r(st.v),a:r(st.a),sr:r(st.sr),sf:r(st.sf),ln:r(st.lean),gp:r(st.grip),fl:r(st.fly),th:st.th?1:0,br:st.br?1:0,wm:st.wm?1:0,lg:st.leg?1:0,cr:st.crash?1:0,tr:st.trick,sy:st.style,vh:vid,d:dir})},50);
 /* удалённый игрок: подмена глобалов, чтобы bike()/rider()/pose() рисовали именно его */
 function asEntity(e,fn){const sv=[st,V,vid,R,RF,WB,POSE,tiltG];st=e.st;vid=e.vid;V=ORIG[vid];R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;
   try{fn()}finally{[st,V,vid,R,RF,WB,POSE,tiltG]=sv}}
@@ -920,7 +924,7 @@ function stepRemote(e,dt){
   const PK=(POSES[e.vid]||POSE_K),pk=(t,y)=>t==='noh'?'noh'+y:(e.vid==='g2'&&t==='stand'&&y?'stand1':t);
   const tr=PK[pk(T.tr,T.sy)]?T.tr:'sit',sy=PK[pk(T.tr,T.sy)]?T.sy:0;      /* поза, которой нет у этого транспорта, не должна ронять отрисовку */
   if(!e.init){e.init=1;Object.assign(s,{x:T.x,v:T.v,a:T.a,sr:T.sr,sf:T.sf,lean:T.ln,grip:T.gp,fly:T.fl,trick:tr,style:sy,leg:T.lg,lg:T.lg});s.from=(POSES[e.vid]||POSE_K).sit.slice()}
-  const k=Math.min(1,dt*14),age=Math.min(.25,(performance.now()-e.rt)/1000),px=T.x+(T.cr?0:T.v*age);
+  const k=Math.min(1,dt*14),age=Math.min(.25,(performance.now()-e.rt)/1000),px=T.x+(T.cr?0:(T.d<0?-1:1)*T.v*age);e.dir=T.d<0?-1:1;
   if(Math.abs(px-s.x)>25||(s.crash&&!T.cr))s.x=px;else s.x+=(px-s.x)*k;      /* предсказание между снимками + сглаживание */
   for(const[a,b]of[['v','v'],['a','a'],['sr','sr'],['sf','sf'],['lean','ln'],['grip','gp'],['fly','fl']])s[a]+=(T[b]-s[a])*k;
   s.th=T.th;s.br=T.br;s.wm=!!T.wm;s.leg=T.lg;s.crash=T.cr?1:0;
@@ -939,16 +943,16 @@ function headPt(s,sx,gy,Z,Rr){
 function drawOnline(bx,gy,Z){
   if(!room)return;let i=0;
   for(const e of remotes.values()){i++;if(!e.t||e.bad)continue;
-    const dx=e.st.x-st.x,sx=bx+dx*1.7*S,y0=gy+i*9,tf=g.getTransform();try{      /* 1.7·S — тот же масштаб, в котором едет земля */
+    const dx=(e.st.x-st.x)*dir,sx=bx+dx*1.7*S,y0=gy+i*9,tf=g.getTransform();try{      /* 1.7·S — тот же масштаб, в котором едет земля */
     if(sx>-Z*3&&sx<W+Z*3){
-      asEntity(e,()=>{g.save();g.globalAlpha=.94;g.translate(sx,y0);g.scale(Z,-Z);
+      asEntity(e,()=>{g.save();g.globalAlpha=.94;g.translate(sx,y0);g.scale(e.dir===dir?Z:-Z,-Z);
         g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(st.a>.2?.18:WB*LEN*.49,0,st.a>.2?.5:WB*LEN*.7,.045,0,0,7);g.fill();
         g.save();g.translate(0,R);g.rotate(st.a);g.translate(0,-R);bike(!st.crash);g.restore();
         if(st.crash){const t=Math.min(st.fly,.8),x=.3-t*1.3,y=Math.max(.2,.95+t*1.6-t*t*3.6);g.save();g.translate(x,y);g.rotate(Math.min(1.5,t*2.2));st.sr=st.sf=0;g.translate(-.34,-.93);rider();g.restore()}
         g.restore()});
       const h=headPt(e.st,sx,y0,Z,VEH[e.vid].R);tag(e.nick,h[0],h[1])
     }else{const ahead=dx>0,m=Math.round(Math.abs(dx)),y=gy-Z*1.3-i*22;
-      tag((ahead?'':'◀ ')+e.nick+' · '+m+' м'+(ahead?' ▶':''),ahead?W-10:10,y,'#cfe8fb',ahead?'r':'l')}}catch(err){e.bad=true;g.setTransform(tf);g.globalAlpha=1}}
+      tag((ahead?'':(dir<0?'▶ ':'◀ '))+e.nick+' · '+m+' м'+(ahead?(dir<0?' ◀':' ▶'):''),ahead?W-10:10,y,'#cfe8fb',ahead?'r':'l')}}catch(err){e.bad=true;g.setTransform(tf);g.globalAlpha=1}}
   const h=headPt(st,bx,gy,Z,R);tag(prof.nick,h[0],h[1],'#ffc21a')}
 
 reset();
