@@ -36,6 +36,22 @@ button:focus-visible{outline:3px solid #fff}
 #shop>div{width:100%;max-width:420px;text-align:center}
 #shop h2{font-size:30px;margin:0 0 4px}
 #shop p{margin:0 0 14px;opacity:.85}
+#menub{position:absolute;left:16px;top:250px;height:34px;width:auto;padding:0 10px;font-size:12px;background:rgba(14,18,28,.72);box-shadow:none}
+#fade{position:absolute;inset:0;z-index:9;background:#000;opacity:0;pointer-events:none;transition:opacity .45s}#fade.on{opacity:1;pointer-events:auto}
+#shop{background:radial-gradient(ellipse at 50% 0,rgba(255,220,140,.4),transparent 55%),linear-gradient(transparent 78%,#2b2b2e 78%,#151517),repeating-linear-gradient(90deg,#4a4f57 0 34px,#3b4047 34px 38px)!important}
+#shop{touch-action:pan-y}#shop>div{margin:auto;min-width:0}
+#dayb{position:absolute;left:16px;top:290px;height:34px;width:auto;padding:0 10px;font-size:12px;background:rgba(14,18,28,.72);box-shadow:none}
+#combo{position:absolute;left:0;right:0;top:36%;text-align:center;pointer-events:none;font:900 30px system-ui,sans-serif;color:var(--wheelie);text-shadow:0 2px 6px #000}
+#daily{position:absolute;inset:0;z-index:7;display:flex;align-items:safe center;justify-content:center;background:rgba(10,12,18,.93);padding:16px;overflow:auto}#daily>div{width:100%;max-width:420px;text-align:center;margin:auto}
+#dlist .card{display:block}#dlist i{display:block;height:8px;margin:8px 0 4px;border-radius:4px;background:#3a4152;overflow:hidden}#dlist u{display:block;height:100%;background:var(--gas)}
+#dclose,#menuDay{background:#3a4152;padding:0 28px;height:48px;margin-top:6px}
+#gcv{position:static!important;display:block;width:100%;height:clamp(150px,30vh,260px)}
+#ginfo{background:rgba(20,25,38,.92);border-radius:14px;padding:10px 12px}#ginfo b{font-size:18px}#ginfo small{display:block;opacity:.75;font-size:12px}
+.st{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:6px}.st span{width:78px;text-align:left}.st i{flex:1;height:8px;border-radius:4px;background:#3a4152;overflow:hidden}.st i u{display:block;height:100%;background:var(--wheelie)}.st em{width:70px;text-align:right;font-style:normal;font-weight:800}
+#gbuy{width:100%;height:46px;margin-top:10px;background:var(--gas)}
+#cards{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;touch-action:pan-x}
+.gi{flex:0 0 92px;height:76px;padding:4px;border-radius:12px;background:#1d2332;font-size:11px;border:2px solid transparent;box-shadow:none;white-space:normal}.gi span{display:block;font-size:26px}.gi.cur{border-color:var(--wheelie)}
+#shop h2,#shop p{text-shadow:0 2px 4px #000}
 .card{display:flex;align-items:center;gap:12px;text-align:left;background:#1d2332;border-radius:14px;padding:12px;margin-bottom:10px}
 .card .ic{font-size:34px;width:46px;text-align:center}
 .card .nm{flex:1;min-width:0}
@@ -107,6 +123,8 @@ button:focus-visible{outline:3px solid #fff}
   <div id="mode" hidden><span>ВИЛЛИ МОД ВКЛЮЧЕН</span></div>
   <div id="msg">Зажми ГАЗ, чтобы поехать</div>
   <button id="snd">Звук: вкл</button>
+  <button id="menub">☰ Меню</button>
+  <button id="dayb">📋 Задания</button>
   <button id="shopb">🛒 Магазин</button>
   <button id="setb">⚙ Настройки</button><button id="profb">👤 Профиль</button>
   <div class="tricks">
@@ -119,7 +137,7 @@ button:focus-visible{outline:3px solid #fff}
     <button id="bGas">ГАЗ<small>→ или W</small></button>
   </div>
   <div id="over" hidden><div><h2>Перекинуло!</h2><p id="res"></p><button id="again">Ещё раз</button></div></div>
-  <div id="menu"><div><h2>🏍️ Питбайк вилли</h2><p>Выбери карту и поехали</p><div id="mcards"></div><button id="play">▶ Одиночная игра</button><button id="menuOnl" class="obtn">🌐 Онлайн</button><div class="row2"><button id="menuProf">👤 Профиль</button><button id="menuSet">⚙ Настройки</button></div></div></div>
+  <div id="menu"><div><h2>🏍️ Питбайк вилли</h2><p>Выбери карту и поехали</p><div id="mcards"></div><button id="play">▶ Одиночная игра</button><button id="menuDay" class="obtn">📋 Ежедневные задания</button><button id="menuOnl" class="obtn">🌐 Онлайн</button><div class="row2"><button id="menuProf">👤 Профиль</button><button id="menuSet">⚙ Настройки</button></div></div></div>
   <div id="settings" hidden><div><h2>Настройки</h2><div class="opt"><b>Время суток</b><div class="chips" id="tchips"></div></div><div class="opt"><b>Режим тестера</b><div class="chips" id="tester"></div><small style="opacity:.7;display:block;margin-top:6px">Включён: всё в магазине бесплатно. Выключишь: снова платно, а то, что не купил, вернётся в магазин.</small></div><div class="opt"><b>Профиль</b><div id="sNick" class="snick"></div><button class="chip" id="sEdit">✏️ Изменить ник</button></div><button id="setClose">Закрыть</button></div></div>
   <div id="profile" hidden><div><h2>Профиль</h2><div class="pnick" id="pNick"></div>
     <div class="stat"><span>💰 Баланс</span><b id="pBal"></b></div><div class="stat"><span>🏍️ Транспорт куплен</span><b id="pVeh"></b></div><div class="stat"><span>🎯 Трюков выполнено</span><b id="pTr"></b></div><div class="stat"><span>📈 Заработано на стантах</span><b id="pEarn"></b></div>
@@ -144,7 +162,10 @@ button:focus-visible{outline:3px solid #fff}
     <button class="obtn" id="oClose">Закрыть</button>
   </div></div>
   <div id="roomhud" hidden></div><div id="toast"></div>
-  <div id="shop" hidden><div><h2>Магазин</h2><p>Зарабатывай деньги на заднем колесе и покупай новое</p><p id="bal" style="font-weight:800;font-size:18px"></p><div id="cards"></div><button id="shopClose">Закрыть</button></div></div>
+  <div id="fade"></div>
+  <div id="combo"></div>
+  <div id="daily" hidden><div><h2>Задания на сегодня</h2><p>Новые появятся завтра</p><div id="dlist"></div><button id="dclose">Закрыть</button></div></div>
+  <div id="shop" hidden><div><h2>🔧 Гараж</h2><p id="bal" style="font-weight:800;font-size:18px"></p><canvas id="gcv"></canvas><div id="ginfo"></div><div id="cards"></div><button id="shopClose">Выехать</button></div></div>
 </div>
 <script>
 const $=id=>document.getElementById(id),cv=$('c');let g=cv.getContext('2d');const BG={c:document.createElement('canvas')};BG.g=BG.c.getContext('2d');
@@ -764,10 +785,24 @@ function saveMoney(){try{localStorage.setItem('pit_money',Math.floor(money));loc
 setInterval(()=>{saveMoney();saveProf()},1500);addEventListener('pagehide',()=>{saveMoney();saveProf()});
 if(!own.includes(v0)&&!tester)v0='old';
 setVeh(v0);
-function shopUI(){$('bal').textContent='💰 $'+Math.floor(money)+(tester?' · режим тестера: всё бесплатно':'');$('cards').innerHTML=Object.keys(VEH).sort((a,b)=>VEH[a].pr-VEH[b].pr).map(id=>{const v=VEH[id],cur=id===vid,owned=own.includes(id),has=owned||tester,can=money>=v.pr;
-  return `<div class="card${cur?' cur':''}"><div class="ic">${v.ic}</div><div class="nm"><b>${v.n}</b><small>${v.d}</small><div class="pr">${owned?'Куплено':tester?'Бесплатно (тестер)':'$'+v.pr}</div></div><button data-v="${id}"${has||can?'':' disabled'}>${cur?'Выбрано':has?'Выбрать':can?'Купить':'Не хватает'}</button></div>`}).join('')}
-function openShop(){shopOpen=true;setG(false);setB(false);shopUI();$('shop').hidden=false}
-function closeShop(){shopOpen=false;$('shop').hidden=true}
+let gsel='old';
+const topKmh=v=>Math.round((v.acc-.4)/(v.acc/v.vmax+.03)*3.6);
+function gBike(){const c=$('gcv'),w=c.clientWidth,h=c.clientHeight;if(!w)return;const d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;
+  const sv=[g,st,V,vid,R,RF,WB,POSE,tiltG];g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);vid=gsel;V=VEH[vid];R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;st=mkSt(false,POSE);
+  const Z=Math.min(w/2.4,h/1.55);g.translate(w/2-WB*LEN*Z/2,h-12);g.scale(Z,-Z);g.translate(0,R);
+  try{bike(false)}finally{[g,st,V,vid,R,RF,WB,POSE,tiltG]=sv}}
+function gShow(){const v=VEH[gsel],owned=own.includes(gsel),has=owned||tester,can=money>=v.pr,cur=gsel===vid;
+  const row=(n,val,max,t)=>`<div class="st"><span>${n}</span><i><u style="width:${Math.round(val/max*100)}%"></u></i><em>${t}</em></div>`,all=Object.values(VEH);
+  $('ginfo').innerHTML=`<b>${v.n}</b><small>${v.d}</small>`+row('Скорость',topKmh(v),Math.max(...all.map(topKmh)),topKmh(v)+' км/ч')+row('Разгон',v.acc,9.2,v.acc+' м/с²')+row('Отрыв колеса',v.lift,1.2,Math.round(v.lift*100)+'%')+
+   `<div class="st"><span>Двигатель</span><i style="background:none"></i><em>${v.ev?'⚡ '+(v.eng||'электро'):v.eng+' см³'}</em></div><button id="gbuy"${cur||(!has&&!can)?' disabled':''}>${cur?'Выбрано':has?'Выбрать':can?'Купить за $'+v.pr:'Нужно $'+v.pr}</button>`;
+  for(const e of $('cards').children)e.classList.toggle('cur',e.dataset.v===gsel);gBike()}
+function shopUI(){$('bal').textContent='💰 $'+Math.floor(money)+(tester?' · режим тестера: всё бесплатно':'');
+  $('cards').innerHTML=Object.keys(VEH).sort((a,b)=>VEH[a].pr-VEH[b].pr).map(id=>`<button class="gi" data-v="${id}"><span>${VEH[id].ic}</span>${VEH[id].n}</button>`).join('');gsel=vid}
+let fading=false;
+function blink(fn){if(fading)return;fading=true;$('fade').classList.add('on');setTimeout(()=>{fn();$('fade').classList.remove('on');fading=false},500)}
+function openShop(){shopOpen=true;setG(false);setB(false);blink(()=>{shopUI();$('shop').hidden=false;gShow();$('cards').querySelector('.cur').scrollIntoView({inline:'center',block:'nearest'})})}
+function closeShop(){blink(()=>{$('shop').hidden=true;pause()})}
+$('menub').addEventListener('click',e=>{e.currentTarget.blur();if(fading)return;menuOpen=true;shopOpen=true;setG(false);setB(false);reset();mapUI();$('menu').hidden=false});
 $('shopb').addEventListener('click',e=>{e.currentTarget.blur();openShop()});
 $('shopClose').addEventListener('click',closeShop);
 let menuOpen=true,setOpen=false;shopOpen=true;
@@ -785,7 +820,7 @@ $('tester').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');i
 mapUI();
 /* ---- ник и профиль ---- */
 let nickOpen=false,profOpen=false,nickEdit=false;
-function pause(){shopOpen=menuOpen||setOpen||profOpen||nickOpen||onlOpen||!$('shop').hidden}
+function pause(){shopOpen=dayOpen||menuOpen||setOpen||profOpen||nickOpen||onlOpen||!$('shop').hidden}
 function nickErr(v){if(v.length<3)return'Минимум 3 символа';if(v.length>16)return'Максимум 16 символов';if(!NICK_RE.test(v))return'Только буквы, цифры и _ (без пробелов)';return''}
 function profBtn(){$('profb').textContent='👤 '+(prof.nick||'Профиль');$('sNick').textContent=prof.nick}
 function profUI(){$('pNick').textContent=prof.nick||'—';$('pBal').textContent='$'+Math.floor(money);$('pVeh').textContent=own.length+' из '+Object.keys(VEH).length;$('pTr').textContent=prof.tricks;$('pEarn').textContent='$'+Math.floor(prof.earned)}
@@ -803,8 +838,10 @@ $('profb').addEventListener('click',e=>{e.currentTarget.blur();openProf()});
 $('menuProf').addEventListener('click',openProf);$('pClose').addEventListener('click',closeProf);
 $('pEdit').addEventListener('click',()=>openNick(true));$('sEdit').addEventListener('click',()=>openNick(true));
 profBtn();if(!prof.nick)openNick(false);
-$('cards').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.disabled)return;const id=b.dataset.v;if(!own.includes(id)&&!tester){if(money<VEH[id].pr)return;money-=VEH[id].pr;own.push(id);saveMoney()}setVeh(id);closeShop();reset()});
-addEventListener('keydown',e=>{if(e.code==='Escape'){if(onlOpen)closeOnl();else if(nickOpen)closeNick();else if(profOpen)closeProf();else if(setOpen)closeSet();else if(!$('shop').hidden)closeShop()}});
+$('cards').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;gsel=b.dataset.v;gShow();b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
+$('ginfo').addEventListener('click',e=>{const b=e.target.closest('#gbuy');if(!b||b.disabled)return;const id=gsel;if(!own.includes(id)&&!tester){if(money<VEH[id].pr)return;money-=VEH[id].pr;own.push(id);saveMoney()}setVeh(id);reset();$('bal').textContent='💰 $'+Math.floor(money);gShow()});
+addEventListener('resize',()=>{if(!$('shop').hidden)gBike()});
+addEventListener('keydown',e=>{if(e.code==='Escape'){if(dayOpen)closeDay();else if(onlOpen)closeOnl();else if(nickOpen)closeNick();else if(profOpen)closeProf();else if(setOpen)closeSet();else if(!$('shop').hidden)closeShop()}});
 
 /* ================= ОНЛАЙН (Socket.IO) =================
    Комнаты, лимит 5 игроков и все проверки — на сервере. Здесь: подключение, отправка своего состояния
@@ -912,9 +949,45 @@ function drawOnline(bx,gy,Z){
 
 reset();
 let last=performance.now(),acc=0;
+/* ===== комбо и ежедневные задания ===== */
+const TASKS=[
+  {k:'time',n:'Ехать на заднем колесе 1 минуту',g:60,pr:300,u:' с'},
+  {k:'dist',n:'Проехать на заднем колесе 500 м',g:500,pr:400,u:' м'},
+  {k:'combo',n:'Сделать комбо из 10 трюков',g:10,pr:500,u:''},
+  {k:'tricks',n:'Выполнить 30 трюков на вилли',g:30,pr:350,u:''},
+  {k:'long',n:'Один вилли длиной 150 м',g:150,pr:400,u:' м'},
+  {k:'bank',n:'Заработать $300 на комбо',g:300,pr:300,u:''}];
+let day=null,dayOpen=false;
+function today(){const d=new Date(),key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  if(day&&day.key===key)return day;
+  try{const x=JSON.parse(localStorage.getItem('pit_daily'));if(x&&x.key===key)return day=x}catch(e){}
+  const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+  return day={key,ids:[0,2,4].map(i=>TASKS[(n+i)%TASKS.length].k),p:{},done:{}}}
+function saveDay(){try{localStorage.setItem('pit_daily',JSON.stringify(today()))}catch(e){}}
+function prog(k,val,max){const d=today();if(!d.ids.includes(k)||d.done[k])return;const t=TASKS.find(t=>t.k===k);
+  d.p[k]=Math.min(t.g,max?Math.max(d.p[k]||0,val):(d.p[k]||0)+val);
+  if(d.p[k]>=t.g-1e-6){d.done[k]=1;earn(t.pr);saveMoney();saveDay();toast('Задание выполнено! +$'+t.pr)}}
+let cm={st:null,n:0,down:0,cool:0,tr:'sit',sy:0,lg:0,len:0};
+function comboShow(t,ms){$('combo').textContent=t;clearTimeout(comboShow.t);if(ms)comboShow.t=setTimeout(()=>$('combo').textContent='',ms)}
+function stunt(dt){
+  if(cm.st!==st){if(cm.n)comboShow('',0);cm={st,n:0,down:0,cool:0,tr:st.trick,sy:st.style,lg:st.leg,len:0}}
+  if(st.crash){if(cm.n)comboShow('Комбо сгорело',1500);cm.n=0;cm.len=0;return}
+  const up=st.a>.12&&st.v>1;cm.cool-=dt;
+  const changed=(st.trick!==cm.tr&&st.trick!=='sit')||st.style!==cm.sy||st.leg!==cm.lg;
+  cm.tr=st.trick;cm.sy=st.style;cm.lg=st.leg;
+  if(up){cm.down=0;cm.len+=st.v*dt;prog('time',dt);prog('dist',st.v*dt);prog('long',cm.len,true);
+    if(changed&&cm.cool<=0){cm.n++;cm.cool=.4;prog('tricks',1);prog('combo',cm.n,true);comboShow('КОМБО x'+cm.n)}}
+  else if((cm.down+=dt)>.3){cm.len=0;
+    if(cm.n){const b=cm.n>1?cm.n*cm.n*2:0;if(b){earn(b);prog('bank',b);comboShow('Комбо x'+cm.n+'  +$'+b,1800)}else comboShow('',0);cm.n=0}}}
+function dayUI(){const d=today();$('dlist').innerHTML=d.ids.map(k=>{const t=TASKS.find(t=>t.k===k),v=Math.floor(d.p[k]||0);
+  return `<div class="card"><b>${t.n}</b><i><u style="width:${v/t.g*100}%"></u></i><small>${d.done[k]?'✅ Выполнено':v+t.u+' из '+t.g+t.u} · награда $${t.pr}</small></div>`}).join('')}
+function openDay(){dayOpen=true;shopOpen=true;setG(false);setB(false);dayUI();$('daily').hidden=false}
+function closeDay(){dayOpen=false;$('daily').hidden=true;pause()}
+$('dayb').addEventListener('click',e=>{e.currentTarget.blur();openDay()});$('menuDay').addEventListener('click',openDay);$('dclose').addEventListener('click',closeDay);
+setInterval(saveDay,1500);addEventListener('pagehide',saveDay);
 (function loop(now){
   now=now||performance.now();const fdt=Math.min(.05,(now-last)/1000);acc+=fdt;last=now;stepRemotes(fdt);
-  while(acc>1/120){if(!shopOpen)update(1/120);acc-=1/120}
+  while(acc>1/120){if(!shopOpen){update(1/120);stunt(1/120)}acc-=1/120}
   draw();sound();
   $('spd').textContent=Math.round(st.v*3.6);$('wd').textContent=Math.round(st.dist)+' м';$('best').textContent=Math.round(best)+' м';$('msg').textContent=msg();$('money').textContent='💰 $'+Math.floor(money);
   requestAnimationFrame(loop);
