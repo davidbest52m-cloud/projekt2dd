@@ -266,7 +266,7 @@ function update(dt){
     st.th=gas?1:0;
     st.br=inp.brake?1:0;
     let acc=st.th*V.acc*(1-st.v/V.vmax)-st.br*7-(st.v>0?.4+st.v*.03:0);
-    st.v=Math.max(0,st.v+acc*dt);st.x+=st.v*dt;
+    st.v=Math.max(0,st.v+acc*dt);st.x+=st.v*dir*dt;
     let t=-6*Math.sin(BAL-st.a);
     if(st.wm&&st.pull>=.15)t+=st.th*Math.max(0,P.lift*V.lift-st.a*4.2);
     if(st.a>0)t-=st.br*7.5;
