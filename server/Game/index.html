@@ -58,7 +58,6 @@ button:focus-visible{outline:3px solid #fff}
 #gbuy{width:100%;height:46px;margin-top:10px;background:var(--gas)}
 #cards{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;touch-action:pan-x}
 .gi{flex:0 0 92px;height:76px;padding:4px;border-radius:12px;background:#1d2332;font-size:11px;border:2px solid transparent;box-shadow:none;white-space:normal}.gi span{display:block;font-size:26px}.gi.cur{border-color:var(--wheelie)}
-#glist .gi{flex-basis:98px;height:96px;font-size:10.5px;line-height:1.15}
 #shop h2,#shop p{text-shadow:0 2px 4px #000}
 .card{display:flex;align-items:center;gap:12px;text-align:left;background:#1d2332;border-radius:14px;padding:12px;margin-bottom:10px}
 .card .ic{font-size:34px;width:46px;text-align:center}
@@ -467,54 +466,14 @@ function ghosts(){
     line([[p[0],p[1]],[p[2],p[3]]],'#ff8a6a',.2);line([[p[0],p[1]],[p[8],p[9]]],'#ffb08a',.1);line([[p[2],p[3]],[p[4],p[5]]],'#ffb08a',.08);circ(p[2]+.07,p[3]+.19,.13,'#fff')}
   g.globalAlpha=1;
 }
-/* нога: штаны целиком или шорты (бедро в шортах, ниже голая нога) */
-function legSeg(hip,knee,ft,c,cs,wt,ws){
-  if(!SK.sh){limb([hip,knee],c,wt);limb([knee,ft],c,ws);return}
-  const m=[hip[0]+(knee[0]-hip[0])*.74,hip[1]+(knee[1]-hip[1])*.74];
-  limb([m,knee],cs,wt*.8);limb([knee,ft],cs,ws*.82);limb([hip,m],c,wt*1.1)}
-/* рука: длинный рукав, футболка (SK.sl=1) или майка без рукавов (SK.sl=2) */
-function armSeg(sh,el,hd,cu,cf,w1,w2,sk){
-  if(!SK.sl){limb([sh,el],cu,w1);limb([el,hd],cf,w2);return}
-  limb([sh,el],sk,w1*.82);limb([el,hd],sk,w2*.9);
-  if(SK.sl===1){const m=[sh[0]+(el[0]-sh[0])*.5,sh[1]+(el[1]-sh[1])*.5];limb([sh,m],cu,w1*1.08)}}
-function sneaker(ft){const x=ft[0],y=ft[1];
-  shape([[x-.075,y+.12],[x+.04,y+.12],[x+.06,y+.075],[x+.17,y+.045],[x+.18,y],[x-.07,y]],SH.c);
-  poly([[x+.1,y+.052],[x+.17,y+.045],[x+.18,y],[x+.1,y]],mix(SH.c,'#ffffff',.22));
-  line([[x-.06,y+.02],[x+.02,y+.068],[x+.11,y+.032]],SH.a,.018);
-  for(let i=0;i<3;i++){const t=.12+i*.26,px=x+.04+.13*t,py=y+.12-.075*t;line([[px-.014,py-.024],[px+.014,py+.024]],'#ffffff',.012)}
-  shape([[x-.08,y],[x+.19,y],[x+.19,y-.035],[x-.08,y-.035]],SH.s,.009);
-  line([[x-.07,y-.035],[x+.19,y-.035]],OUT,.03)}
 function legDraw(hip,ft,knee){
-  const ank=[ft[0],ft[1]+.07];
-  legSeg(hip,knee,ank,SK.p,SKIN,.15,.11);
-  if(SK.sh){                                                      /* носок над кроссовком */
-    const q=[knee[0]+(ank[0]-knee[0])*.6,knee[1]+(ank[1]-knee[1])*.6],dx=ank[0]-q[0],dy=ank[1]-q[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*.055,ny=dx/l*.055;
-    limb([q,ank],'#f4f1e9',.1);line([[q[0]+nx,q[1]+ny],[q[0]-nx,q[1]-ny]],SK.ss||SK.a,.018)}
-  if(SK.sh)line([[hip[0]+.02,hip[1]+.04],[hip[0]+(knee[0]-hip[0])*.74,hip[1]+(knee[1]-hip[1])*.74+.04]],SK.ss||SK.a,.022);
-  else line([[hip[0]+.02,hip[1]+.03],[knee[0],knee[1]+.03]],SK.a,.028);
-  if(SH.k==='boot'){
-    shape([[ft[0]-.075,ft[1]+.22],[ft[0]+.045,ft[1]+.22],[ft[0]+.055,ft[1]+.08],[ft[0]+.17,ft[1]+.04],[ft[0]+.17,ft[1]-.035],[ft[0]-.07,ft[1]-.035]],SH.c);
-    for(let i=0;i<3;i++)line([[ft[0]-.065,ft[1]+.04+i*.06],[ft[0]+.045,ft[1]+.04+i*.06]],'#20232b',.014);
-    line([[ft[0]-.07,ft[1]-.035],[ft[0]+.17,ft[1]-.035]],OUT,.035);
-  }else sneaker(ft);
-  circ(knee[0],knee[1],.078,OUT);circ(knee[0],knee[1],.065,'#e9e6de');circ(knee[0]+.01,knee[1]+.01,.028,SK.a);
+  limb([hip,knee],SK.p,.15);limb([knee,[ft[0],ft[1]+.07]],SK.p,.11);
+line([[hip[0]+.02,hip[1]+.03],[knee[0],knee[1]+.03]],SK.a,.028);
+shape([[ft[0]-.075,ft[1]+.22],[ft[0]+.045,ft[1]+.22],[ft[0]+.055,ft[1]+.08],[ft[0]+.17,ft[1]+.04],[ft[0]+.17,ft[1]-.035],[ft[0]-.07,ft[1]-.035]],'#e9e6de');
+for(let i=0;i<3;i++)line([[ft[0]-.065,ft[1]+.04+i*.06],[ft[0]+.045,ft[1]+.04+i*.06]],'#20232b',.014);
+line([[ft[0]-.07,ft[1]-.035],[ft[0]+.17,ft[1]-.035]],OUT,.035);
+circ(knee[0],knee[1],.078,OUT);circ(knee[0],knee[1],.065,'#e9e6de');circ(knee[0]+.01,knee[1]+.01,.028,SK.a);
 }
-/* полушлем: открытое лицо, купол с козырьком и надписью */
-function halfHelm(hx,hy){
-  const cx=hx-.005,cy=hy+.015,tx=wordOf(HM.t);
-  circ(hx+.005,hy-.01,.128,OUT);circ(hx+.005,hy-.01,.116,SKIN);                                  /* голова */
-  circ(hx-.035,hy-.075,.028,'#b57b57');                                                          /* ухо */
-  shape([[hx+.11,hy-.012],[hx+.15,hy-.048],[hx+.115,hy-.052]],SKIN,.008);                         /* нос */
-  circ(hx+.078,hy-.008,.013,'#14161b');line([[hx+.07,hy-.088],[hx+.108,hy-.084]],'#8c4f35',.01);  /* глаз и рот */
-  line([[hx-.03,hy-.05],[hx+.0,hy-.128],[hx+.075,hy-.118]],'#14161b',.014);                       /* ремешок */
-  g.beginPath();g.arc(cx,cy,.16,.12,Math.PI+.62);g.closePath();
-  const hg=g.createRadialGradient(cx+.05,cy+.09,.01,cx,cy,.2);hg.addColorStop(0,HM.w);hg.addColorStop(1,HM.w2);
-  g.fillStyle=hg;g.fill();g.strokeStyle=OUT;g.lineWidth=.014;g.lineJoin='round';g.stroke();
-  g.lineCap='round';g.strokeStyle=HM.c;g.lineWidth=.018;g.beginPath();g.arc(cx,cy,.138,.35,2.8);g.stroke();     /* полоса */
-  line([[cx+.158,cy+.019],[cx-.13,cy-.093]],HM.c,.022);                                          /* кант по нижнему краю */
-  shape([[hx+.12,hy+.045],[hx+.27,hy+.02],[hx+.275,hy-.003],[hx+.15,hy+.004]],HM.c,.01);          /* козырёк */
-  g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=.014;g.beginPath();g.arc(cx,cy,.148,1.0,1.75);g.stroke();
-  g.save();g.translate(cx-.015,cy+.012);g.scale(1,-1);g.fillStyle=HM.s;g.font='900 .05px system-ui';g.textAlign='center';g.fillText(tx,0,0,.19);g.restore()}
 function dragSp(h){
   if(st.v>1.5){const c=Math.cos(st.a),n=Math.sin(st.a),wy=h[0]*n+(h[1]-R)*c+R;if(wy<.12){const ux=-c+.35*n,uy=n+.35*c;
     for(let i=0;i<7;i++){const l=.05+Math.random()*.15,j=(Math.random()-.5)*.08;line([[h[0],h[1]-.03],[h[0]+ux*l+j,h[1]-.03+uy*l+Math.random()*.05]],i%2?'#ffd45a':'#ff8a1f',.012)}}}
@@ -536,8 +495,8 @@ function rider(part){
   if(part==='far'){                                           /* дальние рука и нога, за байком */
     const kf=ik(hip,footF,.39,.4,1),ef=ik(sh,handF,farL,farL,bend);
     const fl=st.trick==='flam';
-    if(st.trick!=='saddle'){legSeg(hip,kf,footF,fl?SK.p:SK.pd,fl?SKIN:mix(SKIN,'#000000',.3),fl?.15:.13,fl?.115:.1);line([footF,[footF[0]+.13,footF[1]-.01]],SH.k==='boot'?(fl?SH.c:'#8d8a84'):(fl?SH.c:mix(SH.c,'#000000',.3)),fl?.11:.085)}
-    if(st.trick==='dhand')dragSp(handF);armSeg(sh,ef,handF,SK.a3,SK.a4,.095,.075,mix(SKIN,'#000000',.25));circ(handF[0],handF[1],.046,'#14161b');
+    if(st.trick!=='saddle'){limb([hip,kf],fl?SK.p:SK.pd,fl?.15:.13);limb([kf,footF],fl?SK.p:SK.pd,fl?.115:.1);line([footF,[footF[0]+.13,footF[1]-.01]],fl?'#e9e6de':'#8d8a84',fl?.11:.085)}
+    if(st.trick==='dhand')dragSp(handF);limb([sh,ef],SK.a3,.095);limb([ef,handF],SK.a4,.075);circ(handF[0],handF[1],.046,'#14161b');
     return;
   }
   const knee=ik(hip,foot,.39,.4,1),elbow=ik(sh,[hand[0]-.02,hand[1]-.035*st.grip*(loose?0:1)],al,al,bend);
@@ -548,25 +507,21 @@ function rider(part){
   const dx=sh[0]-hip[0],dy=sh[1]-hip[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,
     P=(t,o)=>[hip[0]+ux*t*L+uy*o,hip[1]+uy*t*L-ux*o];
   shape([P(-.05,-.09),P(.35,-.1),P(.8,-.17),P(1.07,-.08),P(1.06,.08),P(.7,.14),P(.2,.11),P(-.08,.08)],grad(P(.5,.14)[0],P(.5,.14)[1],P(.5,-.14)[0],P(.5,-.14)[1],SK.j1,SK.j2));
-  if(!SK.tx)poly([P(.28,.11),P(.55,.13),P(.86,-.14),P(.62,-.125)],'#f4f1e9');
+  poly([P(.28,.11),P(.55,.13),P(.86,-.14),P(.62,-.125)],'#f4f1e9');
   line([P(.05,-.075),P(.05,.085)],'#14161b',.05);
   shape([P(.3,-.12),P(.82,-.19),P(.9,-.13),P(.36,-.075)],'#20232b',.009);
   for(let i=0;i<4;i++)line([P(.4+i*.12,-.15-i*.008),P(.43+i*.12,-.095-i*.008)],'#4b505c',.012);
-  {const c=P(.36,0);g.save();g.translate(c[0],c[1]);g.textAlign='center';g.fillStyle=SK.tc||'#fff';
-    if(SK.tx){g.rotate(Math.atan2(uy,ux));g.scale(1,-1);g.font='900 .05px system-ui';g.fillText(wordOf(SK.tx),0,-.02,L*.46)}
-    else{g.rotate(Math.atan2(uy,ux)-Math.PI/2);g.scale(1,-1);g.font='900 .1px system-ui';g.fillText(SK.num||'14',0,.035)}
-    g.restore()}
+  {const c=P(.62,.015);g.save();g.translate(c[0],c[1]);g.rotate(Math.atan2(uy,ux)-Math.PI/2);g.scale(1,-1);g.fillStyle='#fff';g.font='900 .1px system-ui';g.textAlign='center';g.fillText('14',0,.035);g.restore()}
   /* шея и рука */
   limb([P(1,0),P(1.14,.02)],'#c98d68',.07);
-  armSeg(P(.93,0),elbow,hand,SK.a,SK.a2,.11,.085,SKIN);
-  if(!SK.sl){circ(elbow[0],elbow[1],.062,OUT);circ(elbow[0],elbow[1],.049,'#e9e6de');circ(elbow[0],elbow[1],.02,'#20232b')}
+  limb([P(.93,0),elbow],SK.a,.11);limb([elbow,hand],SK.a2,.085);
+  circ(elbow[0],elbow[1],.062,OUT);circ(elbow[0],elbow[1],.049,'#e9e6de');circ(elbow[0],elbow[1],.02,'#20232b');
   g.save();g.translate(hand[0],hand[1]);g.rotate(loose?.7:st.grip*1.05);
   circ(0,0,.058,OUT);circ(0,0,.045,'#2d313b');line([[.008,.035],[.075,.018]],'#14161b',.03);line([[-.035,.03],[.02,.045]],SK.a,.016);g.restore();
   if(hd)dragSp(hand);
   /* кроссовый шлем */
   const hx=sh[0]+.075*Math.cos(up)-.19*Math.sin(up),hy=sh[1]+.075*Math.sin(up)+.19*Math.cos(up);
   g.save();g.translate(hx,hy);g.rotate(up);g.translate(-hx,-hy);
-  if(HM.st==='half')halfHelm(hx,hy);else{
   const hg=g.createRadialGradient(hx+.04,hy+.07,.01,hx,hy,.19);hg.addColorStop(0,HM.w);hg.addColorStop(1,HM.w2);
   g.beginPath();g.arc(hx,hy,.15,0,7);g.fillStyle=hg;g.fill();g.strokeStyle=OUT;g.lineWidth=.014;g.stroke();
   if(HM.st==='cross')shape([[hx+.04,hy-.05],[hx+.22,hy-.08],[hx+.2,hy-.14],[hx+.04,hy-.155],[hx-.04,hy-.11]],HM.c);
@@ -577,7 +532,7 @@ function rider(part){
   line([[hx-.12,hy+.07],[hx-.03,hy+.125],[hx+.06,hy+.13]],HM.c,.028);
   line([[hx-.14,hy-.03],[hx-.07,hy-.1]],'#20232b',.022);
   line([[hx-.11,hy+.095],[hx-.02,hy+.147],[hx+.07,hy+.145]],HM.s,.016);
-  for(let i=0;i<3;i++)line([[hx+.07+i*.025,hy-.085],[hx+.085+i*.025,hy-.12]],'#7f1f17',.01);}
+  for(let i=0;i<3;i++)line([[hx+.07+i*.025,hy-.085],[hx+.085+i*.025,hy-.12]],'#7f1f17',.01);
   g.restore();
 }
 function unstretch(x,y,fn){g.save();g.translate(x,y);g.scale(1/LEN,1);g.translate(-x,-y);fn();g.restore()}
@@ -1177,101 +1132,42 @@ $('zoom').addEventListener('input',e=>{zoom=e.target.value/100;$('zoomv').textCo
 $('turnb').addEventListener('click',e=>{e.currentTarget.blur();if(shopOpen||fading)return;if(st.crash||st.a>.1){toast('Сначала опусти переднее колесо');return}
   setG(false);setB(false);shopOpen=true;blink(()=>{dir=-dir;st.v=0;pause()})});
 const mainCtx=g,fill0=mainCtx.fillText.bind(mainCtx);
-mainCtx.fillText=(t,x,y,mw)=>{if(dir>0)return fill0(t,x,y,mw);mainCtx.save();mainCtx.translate(x,y);mainCtx.scale(-1,1);const a=mainCtx.textAlign;if(a==='left')mainCtx.textAlign='right';else if(a==='right')mainCtx.textAlign='left';fill0(t,0,0,mw);mainCtx.restore()};
+mainCtx.fillText=(t,x,y)=>{if(dir>0)return fill0(t,x,y);mainCtx.save();mainCtx.translate(x,y);mainCtx.scale(-1,1);const a=mainCtx.textAlign;if(a==='left')mainCtx.textAlign='right';else if(a==='right')mainCtx.textAlign='left';fill0(t,0,0);mainCtx.restore()};
 function render(){const s0=S;S*=zoom;g.save();if(dir<0){g.translate(W,0);g.scale(-1,1)}try{draw()}finally{g.restore();S=s0}}
-/* ===== экипировка: шлемы, майки, штаны/шорты, кроссовки ===== */
-const SKIN='#c98d68';
-const mkJ=(n,pr,j1,j2,o={})=>({n,pr,j1,j2,a:j2,a2:mix(j2,'#000000',.15),a3:mix(j2,'#000000',.3),a4:mix(j2,'#000000',.4),...o});
-const mkP=(n,pr,p,o={})=>({n,pr,p,pd:mix(p,'#000000',.4),...o});
-const mkH=(n,pr,w,w2,c,s,t)=>({n,pr,st:'half',w,w2,c,s,t});
+/* ===== шлемы и скины ===== */
+const mk=(j1,j2,p,pd)=>({j1,j2,p,pd,a:j2,a2:mix(j2,'#000000',.15),a3:mix(j2,'#000000',.3),a4:mix(j2,'#000000',.4)});
+const SKINS={red:{n:'Классика',pr:0,...mk('#ff5a48','#c4251f','#2a3147','#1a1f30'),a:'#d8342c',a2:'#b82a24',a3:'#8e1f1b',a4:'#771a17'},
+  blue:{n:'Синий',pr:300,...mk('#4a8dff','#1f55c4','#262b3a','#171b27')},green:{n:'Зелёный',pr:300,...mk('#4bd16a','#1f8f3d','#26332b','#18211c')},
+  black:{n:'Тёмный',pr:500,...mk('#4a4f5c','#1c1f27','#15171d','#0e0f13')},white:{n:'Белый',pr:500,...mk('#ffffff','#b9c0cc','#3a4152','#2a3040')},
+  neon:{n:'Неон',pr:900,...mk('#d6ff3a','#7ec21a','#1b1f2a','#10131b')},gold:{n:'Золотой',pr:1500,...mk('#ffe27a','#d19a1c','#2b2416','#1b160d')}};
 const HELMS={cross:{n:'Кросс',pr:0,st:'cross',w:'#ffffff',w2:'#b4b2ac',c:'#d8342c',s:'#ff7a0f'},
   blue:{n:'Кросс синий',pr:250,st:'cross',w:'#eaf2ff',w2:'#8fa6c9',c:'#1f55c4',s:'#19d3ff'},
   road:{n:'Спорт',pr:400,st:'road',w:'#2a2f3a',w2:'#10131a',c:'#ff3b45',s:'#ffffff'},
   retro:{n:'Ретро',pr:600,st:'retro',w:'#ffd21a',w2:'#c79a00',c:'#14161b',s:'#ffffff'},
   neon:{n:'Неон',pr:900,st:'cross',w:'#d6ff3a',w2:'#7ec21a',c:'#14161b',s:'#ff3bd0'},
-  gold:{n:'Золотой',pr:1500,st:'road',w:'#ffe27a',w2:'#b8871a',c:'#14161b',s:'#ffffff'},
-  /* полушлемы: открытое лицо, надпись на куполе ('@nick' = твой ник) */
-  half_red:mkH('Полушлем красный',350,'#ff5a48','#a8261d','#ffffff','#ffffff','FAST'),
-  half_blue:mkH('Полушлем синий',350,'#4a8dff','#1c4fb5','#ffffff','#ffffff','RIDER'),
-  half_green:mkH('Полушлем зелёный',350,'#4bd16a','#1f8f3d','#12161f','#12161f','WILD'),
-  half_yellow:mkH('Полушлем жёлтый',350,'#ffd21a','#c79a00','#12161f','#12161f','BOOM'),
-  half_orange:mkH('Полушлем оранжевый',400,'#ff9a3a','#c9530a','#12161f','#12161f','PIT BIKE'),
-  half_white:mkH('Полушлем белый',450,'#ffffff','#b9c0cc','#e5483b','#e5483b','SPEED'),
-  half_black:mkH('Полушлем чёрный',450,'#3a3f4a','#0e0f13','#ff7a0f','#ffffff','NINJA'),
-  half_pink:mkH('Полушлем розовый',450,'#ff8fd6','#d03fa0','#ffffff','#ffffff','LOVE'),
-  half_neon:mkH('Полушлем неон',700,'#d6ff3a','#7ec21a','#14161b','#14161b','GAS'),
-  half_nick:mkH('Полушлем с ником',600,'#2f6fdb','#16336e','#ffc21a','#ffffff','@nick'),
-  half_gold:mkH('Полушлем золотой',1500,'#ffe27a','#b8871a','#14161b','#14161b','KING')};
-const JERSEYS={
-  red:{n:'Джерси классика',pr:0,j1:'#ff5a48',j2:'#c4251f',a:'#d8342c',a2:'#b82a24',a3:'#8e1f1b',a4:'#771a17',num:'14'},
-  blue:mkJ('Джерси синее',300,'#4a8dff','#1f55c4',{num:'14'}),green:mkJ('Джерси зелёное',300,'#4bd16a','#1f8f3d',{num:'14'}),
-  black:mkJ('Джерси тёмное',500,'#4a4f5c','#1c1f27',{num:'14'}),white:mkJ('Джерси белое',500,'#ffffff','#b9c0cc',{num:'14',tc:'#12161f'}),
-  neon:mkJ('Джерси неон',900,'#d6ff3a','#7ec21a',{num:'14',tc:'#12161f'}),gold:mkJ('Джерси золотое',1500,'#ffe27a','#d19a1c',{num:'14',tc:'#12161f'}),
-  /* футболки: короткий рукав, надпись вдоль корпуса */
-  tee_red:mkJ('Футболка красная',250,'#ff6b5a','#d9232b',{sl:1,tx:'WHEELIE'}),
-  tee_blue:mkJ('Футболка синяя',250,'#5a9bff','#1f55c4',{sl:1,tx:'STUNT'}),
-  tee_green:mkJ('Футболка зелёная',250,'#4bd16a','#1f8f3d',{sl:1,tx:'RIDE'}),
-  tee_orange:mkJ('Футболка оранжевая',300,'#ff9a3a','#e0650d',{sl:1,tx:'PIT BIKE',tc:'#12161f'}),
-  tee_white:mkJ('Футболка белая',300,'#ffffff','#b9c0cc',{sl:1,tx:'NO FEAR',tc:'#12161f'}),
-  tee_black:mkJ('Футболка чёрная',400,'#3a3f4a','#14161b',{sl:1,tx:'GAS ON'}),
-  /* майки: без рукавов */
-  tank_black:mkJ('Майка чёрная',300,'#3a3f4a','#14161b',{sl:2,tx:'SPEED'}),
-  tank_white:mkJ('Майка белая',300,'#ffffff','#b9c0cc',{sl:2,tx:'FREE',tc:'#12161f'}),
-  tank_red:mkJ('Майка красная',300,'#ff6b5a','#d9232b',{sl:2,tx:'GO!'}),
-  tank_blue:mkJ('Майка синяя',300,'#5a9bff','#1f55c4',{sl:2,tx:'WAVE'}),
-  tank_pink:mkJ('Майка розовая',350,'#ff8fd6','#d03fa0',{sl:2,tx:'LOVE'}),
-  tank_neon:mkJ('Майка неон',600,'#d6ff3a','#7ec21a',{sl:2,tx:'GAS',tc:'#12161f'}),
-  tank_nick:mkJ('Майка с ником',500,'#ffc21a','#d19a1c',{sl:2,tx:'@nick',tc:'#12161f'})};
-const PANTS={
-  red:mkP('Штаны классика',0,'#2a3147'),blue:mkP('Штаны синие',150,'#2a4fa8'),green:mkP('Штаны зелёные',150,'#2c7a45'),
-  black:mkP('Штаны чёрные',200,'#15171d'),white:mkP('Штаны белые',250,'#d7dbe3'),neon:mkP('Штаны неон',450,'#a9d62a'),gold:mkP('Штаны золотые',800,'#c99a2e'),
-  sh_black:mkP('Шорты чёрные',300,'#1b1e26',{sh:1,ss:'#ff7a0f'}),sh_blue:mkP('Шорты синие',300,'#2a63d4',{sh:1,ss:'#ffffff'}),
-  sh_red:mkP('Шорты красные',300,'#d9232b',{sh:1,ss:'#ffffff'}),sh_green:mkP('Шорты зелёные',300,'#22a94c',{sh:1,ss:'#12161f'}),
-  sh_orange:mkP('Шорты оранжевые',350,'#ff7a0f',{sh:1,ss:'#12161f'}),sh_white:mkP('Шорты белые',350,'#e9eef6',{sh:1,ss:'#e5483b'}),
-  sh_denim:mkP('Шорты джинсовые',400,'#3b5f94',{sh:1,ss:'#d5d9e0'}),sh_pink:mkP('Шорты розовые',450,'#ff5fc8',{sh:1,ss:'#ffffff'}),
-  sh_neon:mkP('Шорты неон',600,'#d6ff3a',{sh:1,ss:'#14161b'})};
-const SHOES={
-  boot:{n:'Мотоботы',pr:0,k:'boot',c:'#e9e6de'},
-  white:{n:'Кроссовки белые',pr:300,k:'snk',c:'#f4f1e9',s:'#cfd4dc',a:'#e5483b'},
-  black:{n:'Кроссовки чёрные',pr:300,k:'snk',c:'#23262d',s:'#f4f1e9',a:'#ff7a0f'},
-  red:{n:'Кроссовки красные',pr:350,k:'snk',c:'#e5483b',s:'#f4f1e9',a:'#ffffff'},
-  blue:{n:'Кроссовки синие',pr:350,k:'snk',c:'#2f6fdb',s:'#f4f1e9',a:'#ffffff'},
-  green:{n:'Кроссовки зелёные',pr:350,k:'snk',c:'#2fbf5b',s:'#f4f1e9',a:'#12161f'},
-  yellow:{n:'Кроссовки жёлтые',pr:400,k:'snk',c:'#ffc21a',s:'#12161f',a:'#12161f'},
-  pink:{n:'Кроссовки розовые',pr:450,k:'snk',c:'#ff5fc8',s:'#f4f1e9',a:'#ffffff'},
-  neon:{n:'Кроссовки неон',pr:700,k:'snk',c:'#d6ff3a',s:'#20232b',a:'#20232b'},
-  gold:{n:'Кроссовки золотые',pr:1200,k:'snk',c:'#ffd45a',s:'#b8871a',a:'#ffffff'}};
-const GT={h:HELMS,j:JERSEYS,p:PANTS,f:SHOES};
-let gearOwn=['h:cross','j:red','p:red','f:boot'],gearEq={h:'cross',j:'red',p:'red',f:'boot'},gearOpen=false,gtab='h',gpick={...gearEq},SK=JERSEYS.red,HM=HELMS.cross,SH=SHOES.boot;
-try{const x=JSON.parse(localStorage.getItem('pit_gear'));if(x&&Array.isArray(x.own)&&x.eq){
-  const q=x.eq;if(q.s&&!q.j){q.j=q.s;q.p=q.s}                 /* старые «скины» теперь делятся на майку и штаны с теми же id */
-  gearOwn=[...new Set([...gearOwn,...x.own.flatMap(k=>typeof k!=='string'?[]:k.startsWith('s:')?['j:'+k.slice(2),'p:'+k.slice(2)]:[k])])];
-  for(const t of['h','j','p','f'])if(GT[t][q[t]])gearEq[t]=q[t]}}catch(e){}
-gpick={...gearEq};
-const wordOf=t=>t==='@nick'?(prof.nick||'RIDER'):t;
-function useGear(e){HM=HELMS[e.h];SK={...JERSEYS[e.j],...PANTS[e.p]};SH=SHOES[e.f]}
+  gold:{n:'Золотой',pr:1500,st:'road',w:'#ffe27a',w2:'#b8871a',c:'#14161b',s:'#ffffff'}};
+let gearOwn=['h:cross','s:red'],gearEq={h:'cross',s:'red'},gearOpen=false,gtab='h',gpick={h:'cross',s:'red'},SK=SKINS.red,HM=HELMS.cross;
+try{const x=JSON.parse(localStorage.getItem('pit_gear'));if(x&&x.own&&x.eq){gearOwn=x.own;gearEq=x.eq}}catch(e){}
+if(!HELMS[gearEq.h])gearEq.h='cross';if(!SKINS[gearEq.s])gearEq.s='red';gpick={...gearEq};
+function useGear(h,k){HM=HELMS[h];SK=SKINS[k]}
 function saveGear(){try{localStorage.setItem('pit_gear',JSON.stringify({own:gearOwn,eq:gearEq}))}catch(e){}}
 function gOwned(t,id){return tester||gearOwn.includes(t+':'+id)}
-useGear(gearEq);
+useGear(gearEq.h,gearEq.s);
 function gearPreview(){const c=$('gpv'),w=c.clientWidth,h=c.clientHeight;if(!w)return;const d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;
-  const sv=[g,st,V,R,RF,WB,POSE,tiltG];g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);V=VEH[vid];R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;st=mkSt(false,POSE);useGear(gpick);
-  /* камера наезжает на ту часть, которую выбираешь: голова, торс, ноги или стопа */
-  const Z=Math.min(w/2.4,h/2.2),s=POSE.sit,ox=.45*(LEN-1),
-    F={h:[s[2]+.08+ox,s[3]+.18+R,3],j:[(s[0]+s[2])/2+ox+.05,(s[1]+s[3])/2+R+.05,2.1],p:[(s[0]+s[8])/2+ox+.1,(s[1]+s[9])/2+R+.2,1.6],f:[s[8]+.09+ox,s[9]+.06+R,2.4]}[gtab];
-  g.translate(w/2,h/2);g.scale(Z*F[2],-Z*F[2]);g.translate(-F[0],-F[1]);g.translate(0,R);
-  try{bike(true)}finally{[g,st,V,R,RF,WB,POSE,tiltG]=sv;useGear(gearEq)}}
-function gearUI(){const T=GT[gtab],id=gpick[gtab],it=T[id],own=gOwned(gtab,id),eq=gearEq[gtab]===id,can=money>=it.pr,sl=$('glist').scrollLeft;
+  const sv=[g,st,V,R,RF,WB,POSE,tiltG];g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);V=VEH[vid];R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;st=mkSt(false,POSE);useGear(gpick.h,gpick.s);
+  const Z=Math.min(w/2.4,h/2.2);g.translate(w/2-WB*LEN*Z/2,h-12);g.scale(Z,-Z);g.translate(0,R);
+  try{bike(true)}finally{[g,st,V,R,RF,WB,POSE,tiltG]=sv;useGear(gearEq.h,gearEq.s)}}
+function gearUI(){const T=gtab==='h'?HELMS:SKINS,id=gpick[gtab],it=T[id],own=gOwned(gtab,id),eq=gearEq[gtab]===id,can=money>=it.pr;
   $('gbal').textContent='💰 $'+Math.floor(money);
-  $('gtabs').innerHTML=[['h','Шлемы'],['j','Майки'],['p','Низ'],['f','Кроссовки']].map(([k,n])=>`<button class="chip${k===gtab?' cur':''}" data-gt="${k}">${n}</button>`).join('');
-  $('glist').innerHTML=Object.keys(T).map(k=>{const q=T[k],col=q.w||q.j1||q.p||q.c;return `<button class="gi${k===id?' cur':''}" data-gi="${k}"><i style="background:${col}"></i>${q.n}<br><small>${gOwned(gtab,k)?'есть':'$'+q.pr}</small></button>`}).join('');
-  $('glist').scrollLeft=sl;
+  $('gtabs').innerHTML=[['h','Шлемы'],['s','Скины']].map(([k,n])=>`<button class="chip${k===gtab?' cur':''}" data-gt="${k}">${n}</button>`).join('');
+  $('glist').innerHTML=Object.keys(T).map(k=>{const q=T[k],col=gtab==='h'?q.w:q.j1;return `<button class="gi${k===id?' cur':''}" data-gi="${k}"><i style="background:${col}"></i>${q.n}<br><small>${gOwned(gtab,k)?'есть':'$'+q.pr}</small></button>`}).join('');
   const b=$('gbtn');b.textContent=eq?'Надето':own?'Надеть':can?'Купить за $'+it.pr:'Нужно $'+it.pr;b.disabled=eq||(!own&&!can);gearPreview()}
-function openGear(){gearOpen=true;shopOpen=true;setG(false);setB(false);gpick={...gearEq};$('glist').scrollLeft=0;gearUI();$('gear').hidden=false;gearUI()}
+function openGear(){gearOpen=true;shopOpen=true;setG(false);setB(false);gpick={...gearEq};gearUI();$('gear').hidden=false;gearUI()}
 function closeGear(){gearOpen=false;$('gear').hidden=true;pause()}
 $('gearb').addEventListener('click',e=>{e.currentTarget.blur();openGear()});$('menuGear').addEventListener('click',openGear);$('gclose').addEventListener('click',closeGear);
-$('gtabs').addEventListener('click',e=>{const b=e.target.closest('[data-gt]');if(b){gtab=b.dataset.gt;$('glist').scrollLeft=0;gearUI();const c=$('glist').querySelector('.cur');if(c)$('glist').scrollLeft=Math.max(0,c.offsetLeft-$('glist').clientWidth/2+c.offsetWidth/2)}});
+$('gtabs').addEventListener('click',e=>{const b=e.target.closest('[data-gt]');if(b){gtab=b.dataset.gt;gearUI()}});
 $('glist').addEventListener('click',e=>{const b=e.target.closest('[data-gi]');if(b){gpick[gtab]=b.dataset.gi;gearUI()}});
-$('gbtn').addEventListener('click',()=>{const T=GT[gtab],id=gpick[gtab];if(!gOwned(gtab,id)){if(money<T[id].pr)return;money-=T[id].pr;gearOwn.push(gtab+':'+id);saveMoney()}gearEq[gtab]=id;useGear(gearEq);saveGear();gearUI()});
+$('gbtn').addEventListener('click',()=>{const T=gtab==='h'?HELMS:SKINS,id=gpick[gtab];if(!gOwned(gtab,id)){if(money<T[id].pr)return;money-=T[id].pr;gearOwn.push(gtab+':'+id);saveMoney()}gearEq[gtab]=id;useGear(gearEq.h,gearEq.s);saveGear();gearUI()});
 addEventListener('resize',()=>{if(gearOpen)gearPreview()});
 /* ===== лес: трамплины и неровная дорога (единицы — метры байка) ===== */
 const PER=64;
