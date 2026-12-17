@@ -45,6 +45,9 @@ button:focus-visible{outline:3px solid #fff}
 #daily{position:absolute;inset:0;z-index:7;display:flex;align-items:safe center;justify-content:center;background:rgba(10,12,18,.93);padding:16px;overflow:auto}#daily>div{width:100%;max-width:420px;text-align:center;margin:auto}
 #dlist .card{display:block}#dlist i{display:block;height:8px;margin:8px 0 4px;border-radius:4px;background:#3a4152;overflow:hidden}#dlist u{display:block;height:100%;background:var(--gas)}
 #dclose,#menuDay{background:#3a4152;padding:0 28px;height:48px;margin-top:6px}
+#turnb{position:absolute;right:16px;top:250px;height:34px;width:auto;padding:0 10px;font-size:12px;background:#2f6fdb;box-shadow:none}
+.sw{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px}.sw>span{width:64px;text-align:left}.sw button{flex:1;min-width:0;height:26px;padding:0;border-radius:8px;border:2px solid transparent;box-shadow:none;font-size:11px}.sw button.cur{border-color:#fff}
+#zoom{width:100%;height:36px;touch-action:none;accent-color:var(--wheelie)}
 #gcv{position:static!important;display:block;width:100%;height:clamp(150px,30vh,260px)}
 #ginfo{background:rgba(20,25,38,.92);border-radius:14px;padding:10px 12px}#ginfo b{font-size:18px}#ginfo small{display:block;opacity:.75;font-size:12px}
 .st{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:6px}.st span{width:78px;text-align:left}.st i{flex:1;height:8px;border-radius:4px;background:#3a4152;overflow:hidden}.st i u{display:block;height:100%;background:var(--wheelie)}.st em{width:70px;text-align:right;font-style:normal;font-weight:800}
@@ -125,6 +128,7 @@ button:focus-visible{outline:3px solid #fff}
   <button id="snd">Звук: вкл</button>
   <button id="menub">☰ Меню</button>
   <button id="dayb">📋 Задания</button>
+  <button id="turnb">⇄ Разворот</button>
   <button id="shopb">🛒 Магазин</button>
   <button id="setb">⚙ Настройки</button><button id="profb">👤 Профиль</button>
   <div class="tricks">
@@ -138,7 +142,7 @@ button:focus-visible{outline:3px solid #fff}
   </div>
   <div id="over" hidden><div><h2>Перекинуло!</h2><p id="res"></p><button id="again">Ещё раз</button></div></div>
   <div id="menu"><div><h2>🏍️ Питбайк вилли</h2><p>Выбери карту и поехали</p><div id="mcards"></div><button id="play">▶ Одиночная игра</button><button id="menuDay" class="obtn">📋 Ежедневные задания</button><button id="menuOnl" class="obtn">🌐 Онлайн</button><div class="row2"><button id="menuProf">👤 Профиль</button><button id="menuSet">⚙ Настройки</button></div></div></div>
-  <div id="settings" hidden><div><h2>Настройки</h2><div class="opt"><b>Время суток</b><div class="chips" id="tchips"></div></div><div class="opt"><b>Режим тестера</b><div class="chips" id="tester"></div><small style="opacity:.7;display:block;margin-top:6px">Включён: всё в магазине бесплатно. Выключишь: снова платно, а то, что не купил, вернётся в магазин.</small></div><div class="opt"><b>Профиль</b><div id="sNick" class="snick"></div><button class="chip" id="sEdit">✏️ Изменить ник</button></div><button id="setClose">Закрыть</button></div></div>
+  <div id="settings" hidden><div><h2>Настройки</h2><div class="opt"><b>Время суток</b><div class="chips" id="tchips"></div></div><div class="opt"><b>Камера: <span id="zoomv"></span></b><input id="zoom" type="range" min="60" max="150" step="5"></div><div class="opt"><b>Режим тестера</b><div class="chips" id="tester"></div><small style="opacity:.7;display:block;margin-top:6px">Включён: всё в магазине бесплатно. Выключишь: снова платно, а то, что не купил, вернётся в магазин.</small></div><div class="opt"><b>Профиль</b><div id="sNick" class="snick"></div><button class="chip" id="sEdit">✏️ Изменить ник</button></div><button id="setClose">Закрыть</button></div></div>
   <div id="profile" hidden><div><h2>Профиль</h2><div class="pnick" id="pNick"></div>
     <div class="stat"><span>💰 Баланс</span><b id="pBal"></b></div><div class="stat"><span>🏍️ Транспорт куплен</span><b id="pVeh"></b></div><div class="stat"><span>🎯 Трюков выполнено</span><b id="pTr"></b></div><div class="stat"><span>📈 Заработано на стантах</span><b id="pEarn"></b></div>
     <button id="pEdit">✏️ Изменить ник</button><button id="pClose">Закрыть</button></div></div>
@@ -606,7 +610,7 @@ function bike(withRider){
 function scooter(withRider){
   g.save();g.scale(LEN,1);
   const sr=st.sr*V.susp,sf=st.sf*V.susp,tilt=Math.atan((sr-sf)/WB);tiltG=tilt;const C=Math.cos(tilt),Sn=Math.sin(tilt),
-    T=(x,y)=>[x*C-(y-R)*Sn,x*Sn+(y-R)*C+R-sr],BX=.786,BY=1.14,GR='#646973',GD='#3e424b',GA='#565b65',OR='#ff8a1f',BK='#15171c';
+    T=(x,y)=>[x*C-(y-R)*Sn,x*Sn+(y-R)*C+R-sr],BX=.786,BY=1.14,GR=V.pl?V.pl[1]:'#646973',GD='#3e424b',GA='#565b65',OR=V.ac||'#ff8a1f',BK='#15171c';
   const arc=(x,y,r,a0,a1,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(x,y,r,a0,a1);g.stroke()};
   const fender=(x,y,a0,a1,w)=>unstretch(x,y,()=>{g.lineCap='round';arc(x,y,R+.03,a0,a1,OUT,w+.024);arc(x,y,R+.03,a0,a1,BK,w)});
   /* оранжевая шашечка вдоль маятника */
@@ -794,7 +798,7 @@ function gBike(){const c=$('gcv'),w=c.clientWidth,h=c.clientHeight;if(!w)return;
 function gShow(){const v=VEH[gsel],owned=own.includes(gsel),has=owned||tester,can=money>=v.pr,cur=gsel===vid;
   const row=(n,val,max,t)=>`<div class="st"><span>${n}</span><i><u style="width:${Math.round(val/max*100)}%"></u></i><em>${t}</em></div>`,all=Object.values(VEH);
   $('ginfo').innerHTML=`<b>${v.n}</b><small>${v.d}</small>`+row('Скорость',topKmh(v),Math.max(...all.map(topKmh)),topKmh(v)+' км/ч')+row('Разгон',v.acc,9.2,v.acc+' м/с²')+row('Отрыв колеса',v.lift,1.2,Math.round(v.lift*100)+'%')+
-   `<div class="st"><span>Двигатель</span><i style="background:none"></i><em>${v.ev?'⚡ '+(v.eng||'электро'):v.eng+' см³'}</em></div><button id="gbuy"${cur||(!has&&!can)?' disabled':''}>${cur?'Выбрано':has?'Выбрать':can?'Купить за $'+v.pr:'Нужно $'+v.pr}</button>`;
+   `<div class="st"><span>Двигатель</span><i style="background:none"></i><em>${v.ev?'⚡ '+(v.eng||'электро'):v.eng+' см³'}</em></div><button id="gbuy"${cur||(!has&&!can)?' disabled':''}>${cur?'Выбрано':has?'Выбрать':can?'Купить за $'+v.pr:'Нужно $'+v.pr}</button>`+(has?paintUI(gsel):'');
   for(const e of $('cards').children)e.classList.toggle('cur',e.dataset.v===gsel);gBike()}
 function shopUI(){$('bal').textContent='💰 $'+Math.floor(money)+(tester?' · режим тестера: всё бесплатно':'');
   $('cards').innerHTML=Object.keys(VEH).sort((a,b)=>VEH[a].pr-VEH[b].pr).map(id=>`<button class="gi" data-v="${id}"><span>${VEH[id].ic}</span>${VEH[id].n}</button>`).join('');gsel=vid}
@@ -839,7 +843,7 @@ $('menuProf').addEventListener('click',openProf);$('pClose').addEventListener('c
 $('pEdit').addEventListener('click',()=>openNick(true));$('sEdit').addEventListener('click',()=>openNick(true));
 profBtn();if(!prof.nick)openNick(false);
 $('cards').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;gsel=b.dataset.v;gShow();b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
-$('ginfo').addEventListener('click',e=>{const b=e.target.closest('#gbuy');if(!b||b.disabled)return;const id=gsel;if(!own.includes(id)&&!tester){if(money<VEH[id].pr)return;money-=VEH[id].pr;own.push(id);saveMoney()}setVeh(id);reset();$('bal').textContent='💰 $'+Math.floor(money);gShow()});
+$('ginfo').addEventListener('click',e=>{const c=e.target.closest('[data-pk]');if(c){paint(gsel,c.dataset.pk,+c.dataset.i);gShow();return}const b=e.target.closest('#gbuy');if(!b||b.disabled)return;const id=gsel;if(!own.includes(id)&&!tester){if(money<VEH[id].pr)return;money-=VEH[id].pr;own.push(id);saveMoney()}setVeh(id);reset();$('bal').textContent='💰 $'+Math.floor(money);gShow()});
 addEventListener('resize',()=>{if(!$('shop').hidden)gBike()});
 addEventListener('keydown',e=>{if(e.code==='Escape'){if(dayOpen)closeDay();else if(onlOpen)closeOnl();else if(nickOpen)closeNick();else if(profOpen)closeProf();else if(setOpen)closeSet();else if(!$('shop').hidden)closeShop()}});
 
@@ -908,7 +912,7 @@ for(const id of['oCode','oSrv']){const el=$(id);el.addEventListener('keydown',e=
 setInterval(()=>{if(!sock||!room||!st)return;const r=x=>Math.round(x*1000)/1000;
   sock.volatile.emit('state',{x:r(st.x),v:r(st.v),a:r(st.a),sr:r(st.sr),sf:r(st.sf),ln:r(st.lean),gp:r(st.grip),fl:r(st.fly),th:st.th?1:0,br:st.br?1:0,wm:st.wm?1:0,lg:st.leg?1:0,cr:st.crash?1:0,tr:st.trick,sy:st.style,vh:vid})},50);
 /* удалённый игрок: подмена глобалов, чтобы bike()/rider()/pose() рисовали именно его */
-function asEntity(e,fn){const sv=[st,V,vid,R,RF,WB,POSE,tiltG];st=e.st;vid=e.vid;V=VEH[vid];R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;
+function asEntity(e,fn){const sv=[st,V,vid,R,RF,WB,POSE,tiltG];st=e.st;vid=e.vid;V=ORIG[vid];R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;
   try{fn()}finally{[st,V,vid,R,RF,WB,POSE,tiltG]=sv}}
 function stepRemote(e,dt){
   const T=e.t,s=e.st;if(!T)return;
@@ -985,10 +989,29 @@ function openDay(){dayOpen=true;shopOpen=true;setG(false);setB(false);dayUI();$(
 function closeDay(){dayOpen=false;$('daily').hidden=true;pause()}
 $('dayb').addEventListener('click',e=>{e.currentTarget.blur();openDay()});$('menuDay').addEventListener('click',openDay);$('dclose').addEventListener('click',closeDay);
 setInterval(saveDay,1500);addEventListener('pagehide',saveDay);
+/* ===== кастомизация, разворот, камера ===== */
+const ORIG={};for(const id in VEH)ORIG[id]={...VEH[id]};
+const SHADES=[['#c94f00','#ff7a0f','#ffab52'],['#6f0b10','#d9232b','#ff6b6b'],['#0b3f9e','#1f6fe0','#6fb0ff'],['#12602c','#22a94c','#6fe08f'],['#4b1c82','#8b3fd9','#bd8cff'],['#10131a','#272d39','#434b5b'],['#aab3c2','#e9eef6','#ffffff']];
+const COLS=['#ff7a0f','#ff3b45','#19d3ff','#b6ff2a','#ffd21a','#ff5fc8','#ffffff'];
+const PARTS={pl:'Пластик',ac:'Наклейки',fork:'Вилка'};
+let custom={};try{custom=JSON.parse(localStorage.getItem('pit_custom'))||{}}catch(e){}
+function applyPaint(id){const c=custom[id]||{},o=ORIG[id],v=VEH[id];for(const k in PARTS){if(k==='fork'&&id==='g2')continue;const val=k==='pl'?SHADES[c[k]]:COLS[c[k]];if(val!==undefined)v[k]=val;else if(o[k]!==undefined)v[k]=o[k];else delete v[k]}}
+function paint(id,k,i){const c=custom[id]||(custom[id]={});if(i<0)delete c[k];else c[k]=i;applyPaint(id);try{localStorage.setItem('pit_custom',JSON.stringify(custom))}catch(e){}}
+function paintUI(id){const c=custom[id]||{};return Object.keys(PARTS).filter(k=>!(k==='fork'&&id==='g2')).map(k=>`<div class="sw"><span>${PARTS[k]}</span><button data-pk="${k}" data-i="-1" class="${c[k]===undefined?'cur':''}" title="Заводской">↺</button>`+
+  (k==='pl'?SHADES.map(a=>a[1]):COLS).map((col,i)=>`<button data-pk="${k}" data-i="${i}" class="${c[k]===i?'cur':''}" style="background:${col}" aria-label="цвет ${i+1}"></button>`).join('')+'</div>').join('')}
+for(const id in VEH)applyPaint(id);
+let zoom=1,dir=1;try{zoom=Math.min(1.5,Math.max(.6,+localStorage.getItem('pit_zoom')||1))}catch(e){}
+$('zoom').value=Math.round(zoom*100);$('zoomv').textContent=$('zoom').value+'%';
+$('zoom').addEventListener('input',e=>{zoom=e.target.value/100;$('zoomv').textContent=e.target.value+'%';try{localStorage.setItem('pit_zoom',zoom)}catch(x){}});
+$('turnb').addEventListener('click',e=>{e.currentTarget.blur();if(shopOpen||fading)return;if(st.crash||st.a>.1){toast('Сначала опусти переднее колесо');return}
+  setG(false);setB(false);shopOpen=true;blink(()=>{dir=-dir;st.v=0;pause()})});
+const mainCtx=g,fill0=mainCtx.fillText.bind(mainCtx);
+mainCtx.fillText=(t,x,y)=>{if(dir>0)return fill0(t,x,y);mainCtx.save();mainCtx.translate(x,y);mainCtx.scale(-1,1);const a=mainCtx.textAlign;if(a==='left')mainCtx.textAlign='right';else if(a==='right')mainCtx.textAlign='left';fill0(t,0,0);mainCtx.restore()};
+function render(){const s0=S;S*=zoom;g.save();if(dir<0){g.translate(W,0);g.scale(-1,1)}try{draw()}finally{g.restore();S=s0}}
 (function loop(now){
   now=now||performance.now();const fdt=Math.min(.05,(now-last)/1000);acc+=fdt;last=now;stepRemotes(fdt);
   while(acc>1/120){if(!shopOpen){update(1/120);stunt(1/120)}acc-=1/120}
-  draw();sound();
+  render();sound();
   $('spd').textContent=Math.round(st.v*3.6);$('wd').textContent=Math.round(st.dist)+' м';$('best').textContent=Math.round(best)+' м';$('msg').textContent=msg();$('money').textContent='💰 $'+Math.floor(money);
   requestAnimationFrame(loop);
 })();
