@@ -266,7 +266,7 @@ function update(dt){
     st.th=gas?1:0;
     st.br=inp.brake?1:0;
     let acc=st.th*V.acc*(1-st.v/V.vmax)-st.br*7-(st.v>0?.4+st.v*.03:0);
-    st.v=Math.max(0,st.v+acc*dt);st.x+=st.v*dir*dt;
+    st.v=Math.max(0,st.v+acc*dt);st.x+=st.v*dt;
     let t=-6*Math.sin(BAL-st.a);
     if(st.wm&&st.pull>=.15)t+=st.th*Math.max(0,P.lift*V.lift-st.a*4.2);
     if(st.a>0)t-=st.br*7.5;
@@ -910,7 +910,7 @@ $('oRoomCode').addEventListener('click',()=>{try{navigator.clipboard.writeText(r
 for(const id of['oCode','oSrv']){const el=$(id);el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();id==='oCode'?doJoin():$('oPub').click()}else if(e.key==='Escape')closeOnl()});el.addEventListener('keyup',e=>e.stopPropagation())}
 /* отправка своего состояния: 20 раз/с, идёт и когда открыт магазин/меню */
 setInterval(()=>{if(!sock||!room||!st)return;const r=x=>Math.round(x*1000)/1000;
-  sock.volatile.emit('state',{x:r(st.x),v:r(st.v),a:r(st.a),sr:r(st.sr),sf:r(st.sf),ln:r(st.lean),gp:r(st.grip),fl:r(st.fly),th:st.th?1:0,br:st.br?1:0,wm:st.wm?1:0,lg:st.leg?1:0,cr:st.crash?1:0,tr:st.trick,sy:st.style,vh:vid,dr:dir})
+  sock.volatile.emit('state',{x:r(st.x),v:r(st.v),a:r(st.a),sr:r(st.sr),sf:r(st.sf),ln:r(st.lean),gp:r(st.grip),fl:r(st.fly),th:st.th?1:0,br:st.br?1:0,wm:st.wm?1:0,lg:st.leg?1:0,cr:st.crash?1:0,tr:st.trick,sy:st.style,vh:vid})},50);
 /* удалённый игрок: подмена глобалов, чтобы bike()/rider()/pose() рисовали именно его */
 function asEntity(e,fn){const sv=[st,V,vid,R,RF,WB,POSE,tiltG];st=e.st;vid=e.vid;V=ORIG[vid];R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;
   try{fn()}finally{[st,V,vid,R,RF,WB,POSE,tiltG]=sv}}
@@ -920,7 +920,7 @@ function stepRemote(e,dt){
   const PK=(POSES[e.vid]||POSE_K),pk=(t,y)=>t==='noh'?'noh'+y:(e.vid==='g2'&&t==='stand'&&y?'stand1':t);
   const tr=PK[pk(T.tr,T.sy)]?T.tr:'sit',sy=PK[pk(T.tr,T.sy)]?T.sy:0;      /* поза, которой нет у этого транспорта, не должна ронять отрисовку */
   if(!e.init){e.init=1;Object.assign(s,{x:T.x,v:T.v,a:T.a,sr:T.sr,sf:T.sf,lean:T.ln,grip:T.gp,fly:T.fl,trick:tr,style:sy,leg:T.lg,lg:T.lg});s.from=(POSES[e.vid]||POSE_K).sit.slice()}
-  const dr=T.dr===-1?-1:1;s.dr=dr;const k=Math.min(1,dt*14),age=Math.min(.25,(performance.now()-e.rt)/1000),px=T.x+(T.cr?0:T.v*dr*age);
+  const k=Math.min(1,dt*14),age=Math.min(.25,(performance.now()-e.rt)/1000),px=T.x+(T.cr?0:T.v*age);
   if(Math.abs(px-s.x)>25||(s.crash&&!T.cr))s.x=px;else s.x+=(px-s.x)*k;      /* предсказание между снимками + сглаживание */
   for(const[a,b]of[['v','v'],['a','a'],['sr','sr'],['sf','sf'],['lean','ln'],['grip','gp'],['fly','fl']])s[a]+=(T[b]-s[a])*k;
   s.th=T.th;s.br=T.br;s.wm=!!T.wm;s.leg=T.lg;s.crash=T.cr?1:0;
@@ -935,13 +935,13 @@ function tag(txt,x,y,col,al){g.save();g.font='700 12px system-ui,sans-serif';g.t
   g.fillStyle=col||'#fff';g.fillText(txt,x,y+4);g.restore()}
 function headPt(s,sx,gy,Z,Rr){
   if(s.crash){const t=Math.min(s.fly,.8);return[sx+Z*(.3-t*1.3),gy-Z*(Math.max(.2,.95+t*1.6-t*t*3.6)+.4)]}
-  const sdr=s.dr===-1?-1:1,lx=.75*LEN*sdr,ly=1.6-Rr,c=Math.cos(s.a),n=Math.sin(s.a);return[sx+Z*dir*(lx*c-ly*n),gy-Z*(Rr+lx*n+ly*c+.42)]}
+  const lx=.75*LEN,ly=1.6-Rr,c=Math.cos(s.a),n=Math.sin(s.a);return[sx+Z*(lx*c-ly*n),gy-Z*(Rr+lx*n+ly*c+.42)]}
 function drawOnline(bx,gy,Z){
   if(!room)return;let i=0;
   for(const e of remotes.values()){i++;if(!e.t||e.bad)continue;
-    const dx=(e.st.x-st.x)*dir,sx=bx+dx*1.7*S,y0=gy+i*9,tf=g.getTransform();try{      /* 1.7·S — тот же масштаб, в котором едет земля */
+    const dx=e.st.x-st.x,sx=bx+dx*1.7*S,y0=gy+i*9,tf=g.getTransform();try{      /* 1.7·S — тот же масштаб, в котором едет земля */
     if(sx>-Z*3&&sx<W+Z*3){
-      asEntity(e,()=>{g.save();g.globalAlpha=.94;g.translate(sx,y0);g.scale(Z,-Z);if(e.st.dr===-1)g.scale(-1,1);
+      asEntity(e,()=>{g.save();g.globalAlpha=.94;g.translate(sx,y0);g.scale(Z,-Z);
         g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(st.a>.2?.18:WB*LEN*.49,0,st.a>.2?.5:WB*LEN*.7,.045,0,0,7);g.fill();
         g.save();g.translate(0,R);g.rotate(st.a);g.translate(0,-R);bike(!st.crash);g.restore();
         if(st.crash){const t=Math.min(st.fly,.8),x=.3-t*1.3,y=Math.max(.2,.95+t*1.6-t*t*3.6);g.save();g.translate(x,y);g.rotate(Math.min(1.5,t*2.2));st.sr=st.sf=0;g.translate(-.34,-.93);rider();g.restore()}
