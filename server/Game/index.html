@@ -939,9 +939,9 @@ function headPt(s,sx,gy,Z,Rr){
 function drawOnline(bx,gy,Z){
   if(!room)return;let i=0;
   for(const e of remotes.values()){i++;if(!e.t||e.bad)continue;
-    const dx=e.st.x-st.x,sx=bx+dx*1.7*S,y0=gy+i*9,tf=g.getTransform();try{      /* 1.7·S — тот же масштаб, в котором едет земля */
+    const dx=(e.st.x-st.x)*dir,sx=bx+dx*1.7*S,y0=gy+i*9,tf=g.getTransform();try{      /* 1.7·S — тот же масштаб, в котором едет земля */
     if(sx>-Z*3&&sx<W+Z*3){
-      asEntity(e,()=>{g.save();g.globalAlpha=.94;g.translate(sx,y0);g.scale(Z,-Z);
+      asEntity(e,()=>{g.save();g.globalAlpha=.94;g.translate(sx,y0);g.scale(Z,-Z);if(e.st.dr===-1)g.scale(-1,1);
         g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(st.a>.2?.18:WB*LEN*.49,0,st.a>.2?.5:WB*LEN*.7,.045,0,0,7);g.fill();
         g.save();g.translate(0,R);g.rotate(st.a);g.translate(0,-R);bike(!st.crash);g.restore();
         if(st.crash){const t=Math.min(st.fly,.8),x=.3-t*1.3,y=Math.max(.2,.95+t*1.6-t*t*3.6);g.save();g.translate(x,y);g.rotate(Math.min(1.5,t*2.2));st.sr=st.sf=0;g.translate(-.34,-.93);rider();g.restore()}
