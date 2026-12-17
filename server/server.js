@@ -17,7 +17,7 @@ const JOIN_FAIL_LIMIT = envInt('JOIN_FAIL_LIMIT', 10);     // неудачных
 const JOIN_FAIL_WINDOW_MS = envInt('JOIN_FAIL_WINDOW_MS', 60000); // ...за это время, потом блокировка до конца окна
 // за прокси (Render ставит RENDER=true) адрес клиента — последний элемент X-Forwarded-For
 const TRUST_PROXY = process.env.TRUST_PROXY ? process.env.TRUST_PROXY === '1' : !!process.env.RENDER;
-const GAME_FILE = path.resolve(__dirname, process.env.GAME_FILE || '../game/index.html');
+const GAME_FILE = path.resolve(__dirname, process.env.GAME_FILE || 'Game/index.html');
 
 const MAPS = new Set(['city', 'forest', 'desert', 'snow']);
 const VEHICLES = new Set(['old', 'kayo', 'sur', 'thor', 'rex', 'volt', 'g2']);
