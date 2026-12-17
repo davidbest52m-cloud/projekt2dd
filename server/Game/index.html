@@ -910,7 +910,7 @@ $('oRoomCode').addEventListener('click',()=>{try{navigator.clipboard.writeText(r
 for(const id of['oCode','oSrv']){const el=$(id);el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();id==='oCode'?doJoin():$('oPub').click()}else if(e.key==='Escape')closeOnl()});el.addEventListener('keyup',e=>e.stopPropagation())}
 /* отправка своего состояния: 20 раз/с, идёт и когда открыт магазин/меню */
 setInterval(()=>{if(!sock||!room||!st)return;const r=x=>Math.round(x*1000)/1000;
-  sock.volatile.emit('state',{x:r(st.x),v:r(st.v),a:r(st.a),sr:r(st.sr),sf:r(st.sf),ln:r(st.lean),gp:r(st.grip),fl:r(st.fly),th:st.th?1:0,br:st.br?1:0,wm:st.wm?1:0,lg:st.leg?1:0,cr:st.crash?1:0,tr:st.trick,sy:st.style,vh:vid})},50);
+  sock.volatile.emit('state',{x:r(st.x),v:r(st.v),a:r(st.a),sr:r(st.sr),sf:r(st.sf),ln:r(st.lean),gp:r(st.grip),fl:r(st.fly),th:st.th?1:0,br:st.br?1:0,wm:st.wm?1:0,lg:st.leg?1:0,cr:st.crash?1:0,tr:st.trick,sy:st.style,vh:vid,dr:dir})
 /* удалённый игрок: подмена глобалов, чтобы bike()/rider()/pose() рисовали именно его */
 function asEntity(e,fn){const sv=[st,V,vid,R,RF,WB,POSE,tiltG];st=e.st;vid=e.vid;V=ORIG[vid];R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;
   try{fn()}finally{[st,V,vid,R,RF,WB,POSE,tiltG]=sv}}
