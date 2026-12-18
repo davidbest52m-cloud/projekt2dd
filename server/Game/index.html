@@ -1056,13 +1056,15 @@ $('oRoomCode').addEventListener('click',()=>{try{navigator.clipboard.writeText(r
 for(const id of['oCode','oSrv']){const el=$(id);el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();id==='oCode'?doJoin():$('oPub').click()}else if(e.key==='Escape')closeOnl()});el.addEventListener('keyup',e=>e.stopPropagation())}
 /* отправка своего состояния: 20 раз/с, идёт и когда открыт магазин/меню */
 setInterval(()=>{if(!sock||!room||!st)return;const r=x=>Math.round(x*1000)/1000;
-  sock.volatile.emit('state',{x:r(st.x),v:r(st.v),a:r(st.a),sr:r(st.sr),sf:r(st.sf),ln:r(st.lean),gp:r(st.grip),fl:r(st.fly),th:st.th?1:0,br:st.br?1:0,wm:st.wm?1:0,lg:st.leg?1:0,cr:st.crash?1:0,tr:st.trick,sy:st.style,vh:vid,d:dir})},50);
+  sock.volatile.emit('state',{x:r(st.x),v:r(st.v),a:r(st.a),sr:r(st.sr),sf:r(st.sf),ln:r(st.lean),gp:r(st.grip),fl:r(st.fly),th:st.th?1:0,br:st.br?1:0,wm:st.wm?1:0,lg:st.leg?1:0,cr:st.crash?1:0,tr:st.trick,sy:st.style,vh:vid,d:dir,pc:['pl','ac','fork'].map(k=>{const v=(custom[vid]||{})[k];return v===undefined?-1:v}),g:[gearEq.h,gearEq.s,gearEq.t,gearEq.b,gearEq.f]})},50);
 /* удалённый игрок: подмена глобалов, чтобы bike()/rider()/pose() рисовали именно его */
-function asEntity(e,fn){const sv=[st,V,vid,R,RF,WB,POSE,tiltG];st=e.st;vid=e.vid;V=ORIG[vid];R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;
-  try{fn()}finally{[st,V,vid,R,RF,WB,POSE,tiltG]=sv}}
+function asEntity(e,fn){const sv=[st,V,vid,R,RF,WB,POSE,tiltG];st=e.st;vid=e.vid;V=e.pv||ORIG[vid];useGear(e.gear||DEFGEAR);R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;
+  try{fn()}finally{[st,V,vid,R,RF,WB,POSE,tiltG]=sv;useGear(gearEq)}}
 function stepRemote(e,dt){
   const T=e.t,s=e.st;if(!T)return;
   if(T.vh!==e.vid&&VEH[T.vh]){e.vid=T.vh;s.trick='sit';s.from=(POSES[e.vid]||POSE_K).sit.slice();s.hop=9}
+  const pcs=T.pc?T.pc.join():'';if(e.pcs!==pcs||e.pvid!==e.vid){e.pcs=pcs;e.pvid=e.vid;e.pv=T.pc?paintedOf(e.vid,T.pc):null}      /* покраска и экипировка соперника */
+  if(T.g&&e.gs!==T.g.join()){e.gs=T.g.join();e.gear={h:T.g[0],s:T.g[1],t:T.g[2],b:T.g[3],f:T.g[4]}}
   const PK=(POSES[e.vid]||POSE_K),pk=(t,y)=>t==='noh'?'noh'+y:(e.vid==='g2'&&t==='stand'&&y?'stand1':(e.vid!=='g2'&&t==='flam'&&y?'flam1':t));
   const tr=PK[pk(T.tr,T.sy)]?T.tr:'sit',sy=PK[pk(T.tr,T.sy)]?T.sy:0;      /* поза, которой нет у этого транспорта, не должна ронять отрисовку */
   if(!e.init){e.init=1;Object.assign(s,{x:T.x,v:T.v,a:T.a,sr:T.sr,sf:T.sf,lean:T.ln,grip:T.gp,fly:T.fl,trick:tr,style:sy,leg:T.lg,lg:T.lg});s.from=(POSES[e.vid]||POSE_K).sit.slice()}
@@ -1180,7 +1182,10 @@ const GT={h:HELMS,s:SKINS,t:TEES,b:SHORTS,f:SNEAK},GN={h:'Шлемы',s:'Ски�
 let gearOwn=['h:cross','s:red'],gearEq={h:'cross',s:'red',t:'none',b:'none',f:'none'},gearOpen=false,gtab='h',gpick={...gearEq},SK=SKINS.red,HM=HELMS.cross,TE=TEES.none,SH=SHORTS.none,SN=SNEAK.none;
 try{const x=JSON.parse(localStorage.getItem('pit_gear'));if(x&&x.own&&x.eq){gearOwn=x.own;gearEq={...gearEq,...x.eq}}}catch(e){}
 for(const k in GT)if(!GT[k][gearEq[k]])gearEq[k]=k==='h'?'cross':k==='s'?'red':'none';gpick={...gearEq};
-function useGear(o){HM=HELMS[o.h];SK=SKINS[o.s];TE=TEES[o.t];SH=SHORTS[o.b];SN=SNEAK[o.f]}
+const DEFGEAR={h:'cross',s:'red',t:'none',b:'none',f:'none'};
+function useGear(o){HM=HELMS[o.h]||HELMS.cross;SK=SKINS[o.s]||SKINS.red;TE=TEES[o.t]||TEES.none;SH=SHORTS[o.b]||SHORTS.none;SN=SNEAK[o.f]||SNEAK.none}
+function paintedOf(id,pc){const o={...ORIG[id]};if(!pc)return o;const c={pl:pc[0],ac:pc[1],fork:pc[2]};
+  for(const k in PARTS){if(k==='fork'&&id==='g2')continue;const i=c[k];if(Number.isInteger(i)&&i>=0&&i<7)o[k]=k==='pl'?SHADES[i]:COLS[i]}return o}
 function saveGear(){try{localStorage.setItem('pit_gear',JSON.stringify({own:gearOwn,eq:gearEq}))}catch(e){}}
 function gOwned(t,id){return tester||GT[t][id].pr===0||gearOwn.includes(t+':'+id)}
 useGear(gearEq);
