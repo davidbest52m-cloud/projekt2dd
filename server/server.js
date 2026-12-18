@@ -20,9 +20,9 @@ const TRUST_PROXY = process.env.TRUST_PROXY ? process.env.TRUST_PROXY === '1' : 
 const GAME_FILE = path.resolve(__dirname, process.env.GAME_FILE || 'Game/index.html');
 
 const MAPS = new Set(['city', 'forest', 'desert', 'snow']);
-const VEHICLES = new Set(['old', 'kayo', 'sur', 'thor', 'rex', 'volt', 'g2']);
+const VEHICLES = new Set(['old', 'kayo', 'sur', 'thor', 'rex', 'volt', 'g2', 'w01', 'w02', 'w04', 'bel']);
 // трюки, у которых есть поза: у самоката (g2) нет «кросфута» и «кникнока» — такой state клиенты отрисовать не смогут
-const PIT_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'cross', 'knick', 'noh', 'hand']);
+const PIT_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'cross', 'knick', 'noh', 'hand', 'dhand', 'saddle']);
 const SCOOTER_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'noh', 'hand']);
 const NICK_RE = /^[\p{L}\p{N}_]{3,16}$/u;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // без O/0/I/1
@@ -189,11 +189,12 @@ io.on('connection', socket => {
     p.last = now;
     const vh = VEHICLES.has(s.vh) ? s.vh : p.vehicle;
     p.state = {
-      x: num(s.x, -1e7, 1e7), v: num(s.v, 0, 80), a: num(s.a, -0.5, 3.3),
+      x: num(s.x, -1e7, 1e7), v: num(s.v, -10, 80), a: num(s.a, -0.5, 3.3),
       sr: num(s.sr, -0.1, 0.3), sf: num(s.sf, -0.1, 0.3),
       ln: num(s.ln, -1.5, 1.5), gp: num(s.gp, 0, 1), fl: num(s.fl, 0, 10),
       th: s.th ? 1 : 0, br: s.br ? 1 : 0, wm: s.wm ? 1 : 0, lg: s.lg ? 1 : 0, cr: s.cr ? 1 : 0,
-      tr: (vh === 'g2' ? SCOOTER_TRICKS : PIT_TRICKS).has(s.tr) ? s.tr : 'sit', sy: [0, 1, 2].includes(s.sy) ? s.sy : 0, vh
+      tr: (vh === 'g2' ? SCOOTER_TRICKS : PIT_TRICKS).has(s.tr) ? s.tr : 'sit', sy: [0, 1, 2].includes(s.sy) ? s.sy : 0, vh,
+      d: s.d < 0 ? -1 : 1     // направление движения (разворот)
     };
     room.dirty = true;
     if (vh !== p.vehicle) { p.vehicle = vh; io.to(room.code).emit('room:update', roomInfo(room)); }
@@ -220,4 +221,3 @@ setInterval(() => {
 server.listen(PORT, '0.0.0.0', () => console.log(`Питбайк вилли: сервер запущен на порту ${server.address().port}`));
 
 module.exports = { server, io, rooms, MAX_PLAYERS };
-            
