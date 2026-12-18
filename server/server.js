@@ -22,7 +22,7 @@ const GAME_FILE = path.resolve(__dirname, process.env.GAME_FILE || 'Game/index.h
 const MAPS = new Set(['city', 'forest', 'desert', 'snow']);
 const VEHICLES = new Set(['old', 'kayo', 'sur', 'thor', 'rex', 'volt', 'g2', 'w01', 'w02', 'w04', 'bel']);
 // трюки, у которых есть поза: у самоката (g2) нет «кросфута» и «кникнока» — такой state клиенты отрисовать не смогут
-const PIT_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'cross', 'knick', 'noh', 'hand', 'dhand', 'saddle']);
+const PIT_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'cross', 'knick', 'noh', 'hand', 'dhand', 'saddle', 'seatbar']);
 const SCOOTER_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'noh', 'hand']);
 // экипировка и покраска: допустимые id (должны совпадать с игрой)
 const GEAR_IDS = [
