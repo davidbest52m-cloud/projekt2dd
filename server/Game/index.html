@@ -31,6 +31,7 @@ button:focus-visible{outline:3px solid #fff}
 #over h2{font-size:34px;margin:0 0 8px}
 #over button{background:var(--wheelie);color:var(--ink);padding:0 28px;height:58px;margin-top:8px}
 #snd{position:absolute;right:16px;top:170px;height:34px;width:auto;padding:0 10px;font-size:12px;background:rgba(14,18,28,.72);box-shadow:none}
+#settingsGear{position:absolute;z-index:4;right:max(14px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));width:46px;height:46px;padding:0;border-radius:14px;background:rgba(14,18,28,.78);border:1px solid rgba(255,255,255,.25);font-size:25px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 #shopb{position:absolute;right:16px;top:210px;height:34px;width:auto;padding:0 10px;font-size:12px;background:var(--wheelie);color:var(--ink);box-shadow:none}
 #shop{position:absolute;inset:0;z-index:5;display:flex;align-items:safe center;justify-content:center;background:rgba(10,12,18,.93);padding:16px;overflow:auto}
 #shop>div{width:100%;max-width:420px;text-align:center}
@@ -68,7 +69,7 @@ button:focus-visible{outline:3px solid #fff}
 #app #play{height:66px;font-size:26px;font-weight:900;letter-spacing:.08em;border-radius:18px;background:linear-gradient(#4be67f,#1f9f47);box-shadow:0 5px 0 #14692e,0 0 26px rgba(47,191,91,.55);animation:pls 1.8s ease-in-out infinite}
 @keyframes pls{50%{box-shadow:0 5px 0 #14692e,0 0 40px rgba(47,191,91,.9)}}
 #app #menuOnl{height:50px;font-size:16px;background:linear-gradient(#4a8dff,#2456c4);box-shadow:0 4px 0 #162f78}
-.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
 #app .mgrid button{height:66px;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:22px;border-radius:14px;background:rgba(255,255,255,.1);backdrop-filter:blur(6px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .mgrid button span{font-size:10px;font-weight:700;opacity:.9}
 #mplayer{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 10px;border-radius:16px;background:rgba(10,8,24,.62);border:1px solid rgba(255,255,255,.14);flex-wrap:wrap}
@@ -147,11 +148,19 @@ button:focus-visible{outline:3px solid #fff}
 
 /* ===== кнопки управления: тёмные полупрозрачные круги (стиль как на фото) ===== */
 .util{display:contents}
+/* На игровом экране оставляем только звук и разворот; остальные разделы открываются через шестерёнку */
+#app .util #menub,
+#app .util #dayb,
+#app .util #gearb,
+#app .util #shopb,
+#app .util #setb,
+#app .util #profb{display:none!important}
 #app .pad button,#app .tricks button,#app .tricks #style{background:rgba(48,46,44,.62);color:#fff;border:2px solid transparent;box-shadow:none;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent;transition:background .08s,border-color .08s,transform .08s}
 #app .pad button{width:76px;height:76px;font-size:15px;border-radius:50%;justify-self:center;align-self:end;padding:0}
 #app .pad #bGas{width:84px;height:84px}
 #app .pad #bBrake,#app .pad #bGas{border-color:rgba(229,72,59,.85)}
 #app .tricks button,#app .tricks #style{border-radius:999px}
+#app .pad button.dis{opacity:.32;filter:grayscale(1)}
 #app .pad button.on{transform:scale(.93);background:rgba(98,94,90,.8);filter:none}
 #app .pad #bW.active,#app .tricks button.active{background:rgba(255,194,26,.34);border-color:var(--wheelie);color:#fff}
 #app .tricks #style{border-color:var(--wheelie)}
@@ -168,9 +177,18 @@ button:focus-visible{outline:3px solid #fff}
  #app .tricks button,#app .tricks #style,#app .tricks.six #style{position:static;right:auto;bottom:auto;width:var(--tb);height:var(--tb);border-radius:50%;font-size:clamp(9px,2.5vh,13px);line-height:1.15;padding:2px}
  #app .util{display:grid;position:absolute;left:var(--m);top:112px;grid-template-columns:repeat(3,auto);gap:6px;justify-content:start;pointer-events:none}
  #app .util button{position:static;pointer-events:auto;height:32px;font-size:11px;padding:0 9px;white-space:nowrap}
+ #app .util #menub,#app .util #dayb,#app .util #gearb,#app .util #shopb,#app .util #setb,#app .util #profb{display:none}
+ #app #settingsGear{top:12px;right:var(--mr)}
  #app #money{top:76px;left:var(--m)}
  #app #roomhud{top:76px;left:50%;transform:translateX(-50%);max-width:130px;text-align:center}
 }
+
+#layoutEditor{position:absolute;inset:0;z-index:20;pointer-events:none}
+#layoutEditor .layoutBar{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(10,12,18,.92);border:1px solid rgba(255,255,255,.25);pointer-events:auto;font-size:12px}
+#layoutEditor button{height:36px;padding:0 12px;font-size:12px;border-radius:9px;background:#2f6fdb;box-shadow:none;white-space:nowrap}
+#layoutEditor #layoutReset{background:#3a4152}
+#app.layout-edit .pad button,#app.layout-edit .tricks button{outline:2px dashed rgba(255,210,26,.9);outline-offset:2px;touch-action:none}
+#app.layout-edit .pad,#app.layout-edit .tricks{z-index:19}
 </style>
 <div id="app">
   <canvas id="c"></canvas>
@@ -180,6 +198,7 @@ button:focus-visible{outline:3px solid #fff}
     <div class="box" style="text-align:right"><b id="best">0 м</b>рекорд</div>
   </div>
   <div id="money"></div>
+  <button id="settingsGear" aria-label="Открыть меню">⚙</button>
   <div id="mode" hidden><span>ВИЛЛИ МОД ВКЛЮЧЕН</span></div>
   <div id="msg">Зажми ГАЗ, чтобы поехать</div>
   <div class="util"><button id="snd">Звук: вкл</button>
@@ -198,6 +217,7 @@ button:focus-visible{outline:3px solid #fff}
     <button id="bW">ВИЛЛИ<small>пробел</small></button>
     <button id="bGas">ГАЗ<small>→ или W</small></button>
   </div>
+  <div id="layoutEditor" hidden><div class="layoutBar"><span>Перетаскивай кнопки</span><button id="layoutReset">Сбросить</button><button id="layoutDone">Готово</button></div></div>
   <div id="over" hidden><div><h2>Перекинуло!</h2><p id="res"></p><button id="again">Ещё раз</button></div></div>
   <div id="menu"><div class="mwrap">
     <div class="mlogo"><small>СИМУЛЯТОР СТАНТА</small><h1>ПИТБАЙК<span>ВИЛЛИ</span></h1></div>
@@ -205,10 +225,10 @@ button:focus-visible{outline:3px solid #fff}
     <div id="mcards"></div>
     <button id="play">▶ ИГРАТЬ</button>
     <button id="menuOnl" class="obtn">🌐 Онлайн с друзьями</button>
-    <div class="mgrid"><button id="menuGear">🧢<span>Экипировка</span></button><button id="menuDay">📋<span>Задания</span></button><button id="menuProf">👤<span>Профиль</span></button><button id="menuSet">⚙<span>Настройки</span></button></div>
+    <div class="mgrid"><button id="menuShop">🛒<span>Магазин</span></button><button id="menuGear">🧢<span>Экипировка</span></button><button id="menuDay">📋<span>Задания</span></button><button id="menuProf">👤<span>Профиль</span></button><button id="menuSet">⚙<span>Настройки</span></button></div>
     <div id="mplayer"><button id="mprev" aria-label="Предыдущий трек">◀</button><div class="eq" id="meq"><i></i><i></i><i></i><i></i></div><div class="mt"><b id="mname"></b><small id="msub"></small></div><button id="mpp" aria-label="Играть или пауза">⏸</button><button id="mnext" aria-label="Следующий трек">▶</button><input id="mvol" type="range" min="0" max="100" aria-label="Громкость музыки"></div>
   </div></div>
-  <div id="settings" hidden><div><h2>Настройки</h2><div class="opt"><b>Время суток</b><div class="chips" id="tchips"></div></div><div class="opt"><b>Камера: <span id="zoomv"></span></b><input id="zoom" type="range" min="60" max="150" step="5"></div><div class="opt"><b>Музыка в игре</b><div class="chips" id="mchips"></div></div><div class="opt"><b>Режим тестера</b><div class="chips" id="tester"></div><small style="opacity:.7;display:block;margin-top:6px">Включён: всё в магазине бесплатно. Выключишь: снова платно, а то, что не купил, вернётся в магазин.</small></div><div class="opt"><b>Профиль</b><div id="sNick" class="snick"></div><button class="chip" id="sEdit">✏️ Изменить ник</button></div><button id="setClose">Закрыть</button></div></div>
+  <div id="settings" hidden><div><h2>Настройки</h2><div class="opt"><b>Время суток</b><div class="chips" id="tchips"></div></div><div class="opt"><b>Камера: <span id="zoomv"></span></b><input id="zoom" type="range" min="60" max="150" step="5"></div><div class="opt"><b>Музыка в игре</b><div class="chips" id="mchips"></div></div><div class="opt"><b>Режим тестера</b><div class="chips" id="tester"></div><small style="opacity:.7;display:block;margin-top:6px">Включён: всё в магазине бесплатно. Выключишь: снова платно, а то, что не купил, вернётся в магазин.</small></div><div class="opt"><b>Профиль</b><div id="sNick" class="snick"></div><button class="chip" id="sEdit">✏️ Изменить ник</button></div><div class="opt"><b>Управление</b><button class="chip" id="editControls">↔ Расположение кнопок</button><small style="opacity:.7;display:block;margin-top:6px">Перетаскивай кнопки пальцем и нажми «Готово».</small></div><button id="setClose">Закрыть</button></div></div>
   <div id="profile" hidden><div><h2>Профиль</h2><div class="pnick" id="pNick"></div>
     <div class="stat"><span>💰 Баланс</span><b id="pBal"></b></div><div class="stat"><span>🏍️ Транспорт куплен</span><b id="pVeh"></b></div><div class="stat"><span>🎯 Трюков выполнено</span><b id="pTr"></b></div><div class="stat"><span>📈 Заработано на стантах</span><b id="pEarn"></b></div>
     <button id="pEdit">✏️ Изменить ник</button><button id="pClose">Закрыть</button></div></div>
@@ -248,11 +268,19 @@ const BAL=55*Math.PI/180, LEN=1.22;
 let R=.29, RF=.29, WB=1.15, V=null, vid='kayo', shopOpen=false;
 let st, best=0;
 try{best=+localStorage.getItem('pit_best')||0}catch(e){}
-function mkSt(wm,P){return {clock:0,ring:0,flash:0,ghost:[],th:0,br:0,shake:0,x:0,v:0,a:0,w:0,wheel:0,dist:0,wm:wm,crash:0,fly:0,trick:'sit',sl:0,scr:0,h:0,vy:0,air:0,at:0,pitch:0,gh:0,style:0,soft:false,prev:'sit',from:(P||POSE).sit.slice(),hop:9,landed:true,pull:9,lean:0,grip:0,sr:0,stk:0,leg:0,lg:0,srV:0,sf:0,sfV:0,bump:0,parts:[],shown:0}}
+function mkSt(wm,P){return {clock:0,ring:0,flash:0,ghost:[],th:0,br:0,shake:0,x:0,v:0,a:0,w:0,wheel:0,dist:0,wm:wm,crash:0,fly:0,trick:'sit',sl:0,scr:0,h:0,vy:0,air:0,at:0,pitch:0,gh:0,style:0,soft:false,prev:'sit',from:(P||POSE).sit.slice(),hop:9,landed:true,pull:9,lean:0,grip:0,sr:0,stk:0,leg:0,lg:0,srV:0,sf:0,sfV:0,bump:0,parts:[],shown:0,oh:false,ok:0,bp:0}}
 function reset(){st=mkSt(st?st.wm:false);$('over').hidden=true;ui();trickUI()}
 const inp={gas:false,brake:false};
 const SOFT=[{n:'мягкий',lift:7.5,kick:.45},{n:'средний',lift:8.3,kick:.65},{n:'резкий',lift:9.3,kick:.9}];
 const soft=1;
+/* ванхенд можно совмещать с этими трюками (вторая рука свободна, первая держит руль) */
+const COMBO1=['knick','cross','stand','saddle'];
+/* трюки, где нога слетает с подножки: тормозная педаль недоступна */
+const FOOT_OFF=['stand','flam','cross','knick','saddle'];
+/* руль отпущен хотя бы одной рукой: газ (ручка на руле) не работает */
+function handsOff(){return st.trick==='noh'||st.trick==='hand'||st.trick==='dhand'||st.trick==='seatbar'}   /* ванхенд: газ держит рука, поэтому газ работает */
+/* бензиновый питбайк: тормоз — педаль под ногой, нужна нога на подножке */
+function footOff(){return false}   /* тормоз и газ доступны во всех трюках с руками на руле; FOOT_OFF — только для анимации ноги на педали */
 
 function ui(){$('mode').hidden=true;$('bW').classList.toggle('active',st.wm)}
 function toggle(){if(st.crash||shopOpen)return;st.wm=!st.wm;ui()}
@@ -330,19 +358,19 @@ function update(dt){
     if(st.fly>.8&&st.v>.3){st.sl=Math.min(1,st.sl+st.v*.2*dt);if(Math.random()<.6)dust(-.7-st.sl,.04,1,'#b59a77')}      /* тело скользит по земле */
     if(st.crash>2.2&&!st.shown){st.shown=1;$('over').hidden=false;$('res').textContent='Ты проехал на заднем колесе '+Math.round(st.dist)+' м. Рекорд: '+Math.round(best)+' м.'}
   }else{
-    const P=SOFT[soft],gas=inp.gas&&!inp.brake;
+    const P=SOFT[soft],gIn=inp.gas&&!handsOff(),bIn=inp.brake&&!footOff(),gas=gIn&&!bIn;
     if(gas&&!st.th&&st.wm&&st.a<.08){st.pull=0;st.sfV+=1.25}       /* наклон вперёд, вилка проседает */
     const was=st.pull;st.pull+=dt;
     if(was<.15&&st.pull>=.15&&gas){st.w+=(P.kick+.35)*V.kick;st.srV+=.75;st.sfV-=.9;st.shake=.35;dust(-.1,0,16,'#b59a77')}   /* рывок назад */
     const yank=st.pull<.15?-Math.sin(st.pull/.15*1.571):st.pull<.55?Math.cos((st.pull-.15)/.4*3.1416)*-1:0;
     const want=st.pull<.55?(st.pull<.15?yank:Math.sin(Math.min(1,(st.pull-.15)/.12)*1.571)*(1-Math.max(0,st.pull-.35)/.2)):0;
     st.lean+=(want-st.lean)*Math.min(1,dt*28);
-    st.grip+=((inp.gas?1:0)-st.grip)*Math.min(1,dt*22);
+    st.grip+=((gIn?1:0)-st.grip)*Math.min(1,dt*22);
     st.th=gas?1:0;
-    st.br=inp.brake?1:0;
+    st.br=bIn?1:0;
     let acc=st.th*V.acc*(1-st.v/V.vmax)-st.br*7-(st.v>0?.4+st.v*.03:0);
     if(!st.air)acc-=Math.sin(st.pitch)*5;      /* в горку тяжелее, с горки быстрее */
-    const rev=inp.brake&&!inp.gas&&st.a<.05&&st.v<.15;      /* стоишь и жмёшь тормоз: задний ход */
+    const rev=bIn&&!gIn&&st.a<.05&&st.v<.15;      /* стоишь и жмёшь тормоз: задний ход */
     if(rev)st.v=Math.max(-2.5,st.v-4*dt);else if(st.v<0)st.v=Math.min(0,st.v+8*dt);else st.v=Math.max(0,st.v+acc*dt);
     st.x+=dir*st.v*dt;
     let t=-6*Math.sin(BAL-st.a);
@@ -359,6 +387,8 @@ function update(dt){
     if(!V.ev&&Math.random()<.05+st.th*.3)st.parts.push({x:-.15,y:.5*Math.cos(st.a)+st.a*.1,vx:-.6,vy:.25,l:.6,c:'rgba(200,200,210,.35)'});
   }
   terrainStep(dt);easeFs(st,dt);
+  st.ok+=((st.oh?1:0)-st.ok)*Math.min(1,dt*8);st.bp+=((st.br?1:0)-st.bp)*Math.min(1,dt*18);
+  if(!st.crash){$('bGas').classList.toggle('dis',handsOff());$('bBrake').classList.toggle('dis',footOff())}
   st.stk+=((vid==='g2'&&st.trick!=='stand'&&st.trick!=='flam'?1:0)-st.stk)*Math.min(1,dt*7);
   st.lg+=Math.sign(st.leg-st.lg)*Math.min(Math.abs(st.leg-st.lg),dt/.45);
   st.clock+=dt;if(st.ring){st.ring+=dt;if(st.ring>.45)st.ring=0}st.flash=Math.max(0,st.flash-dt*2.5);
@@ -454,6 +484,7 @@ function pose(){
   /* живые движения, пока держит трюк */
   const w=st.clock,m=e;
   if(st.trick==='one'){const q=Math.sin(w*5);p[4]+=q*.2*m;p[5]+=q*q*.07*m}
+  if(st.ok>.002){const q=Math.sin(w*5),o=st.ok;p[4]+=(p[0]-.01-p[4])*o+q*.15*o;p[5]+=(p[1]-.06-p[5])*o+q*q*.05*o}   /* свободная рука у бедра, пока вторая держит руль */
   if(st.trick==='flam'){const b=Math.sin(w*3.1)*m;p[1]+=b*.02;p[3]+=b*.012;}
   if(st.trick==='stand'){p[1]+=Math.sin(w*5)*.015*m;p[3]+=Math.sin(w*5)*.015*m}
   /* самокат на заднем колесе: одна нога прямая стоит на упоре, вторая машет. «Поменять» меняет ноги местами */
@@ -475,7 +506,11 @@ function pose(){
 function trick(name){
   if(name==='swap'){swapLeg();return}
   if(st.crash||shopOpen||(vid==='g2'&&!TL_SC[name]))return;
-  st.from=pose().slice();st.prev=st.trick;st.trick=st.trick===name?'sit':name;st.style=0;st.soft=false;st.hop=0;st.landed=false;
+  const cur=st.trick;
+  if(name==='one'&&COMBO1.includes(cur)&&vid!=='g2'){      /* ванхенд поверх кникнока / кросфута / стоя / седла */
+    st.oh=!st.oh;st.srV+=.3;if(st.oh&&st.a>.15){earn(5);prof.tricks++}audio();trickUI();return}
+  const toOne=cur==='one'&&COMBO1.includes(name)&&vid!=='g2';   /* ехал ванхендом и добавил трюк: оба сразу */
+  st.from=pose().slice();st.prev=cur;st.trick=cur===name?'sit':name;st.oh=toOne&&st.trick===name;st.style=0;st.soft=false;st.hop=0;st.landed=false;
   st.srV+=.55;st.sfV+=(st.a<.15?.35:0);                                  /* толчок: подвеска разгружается */
   if(st.trick!=='sit')prof.tricks++;
   if(st.a>.15)earn(5);
@@ -491,7 +526,7 @@ function nextStyle(){
   if(st.trick!=='flam')st.dur=0;
   st.soft=true;st.hop=CROUCH;st.landed=true;st.srV+=st.dur?.12:.45;trickUI();
 }
-function trickUI(){const b2=$('style'),sq=vid==='g2'&&st.trick==='stand'||vid!=='g2'&&st.trick==='flam';b2.hidden=!(st.trick==='noh'||sq);b2.firstChild.textContent=sq?'Поменять':'Стиль';b2.querySelector('small').textContent=sq?'ногу':STYLES[st.style];for(const b of document.querySelectorAll('[data-t]'))b.classList.toggle('active',b.dataset.t===st.trick)}
+function trickUI(){const b2=$('style'),sq=vid==='g2'&&st.trick==='stand'||vid!=='g2'&&st.trick==='flam';b2.hidden=!(st.trick==='noh'||sq);b2.firstChild.textContent=sq?'Поменять':'Стиль';b2.querySelector('small').textContent=sq?'ногу':STYLES[st.style];for(const b of document.querySelectorAll('[data-t]'))b.classList.toggle('active',b.dataset.t===st.trick||(b.dataset.t==='one'&&!!st.oh))}
 function takeoff(){st.srV-=1.1;st.sfV-=(st.a<.15?.8:0);dust(0,0,5,'#b59a77')}
 function land(){
   for(let i=0;i<14;i++)st.parts.push({x:.45,y:.04,vx:(Math.random()-.5)*5,vy:.5+Math.random()*1.6,l:.35,c:'#ffd45a'});
@@ -563,7 +598,7 @@ function rider(part){
   const k=st.kl===undefined?Math.min(1,st.a/BAL):st.kl,sq=(st.sr+st.sf)*.55,[p0,up0]=upright(pose()),p=flamLeg(p0),lk=st.trick==='flam'||st.from[1]>1.5?0:k*(1-st.stk),up=vid==='g2'&&!st.crash?-(st.a+tiltG):up0,
     f=Math.max(0,-st.lean),r=Math.max(0,st.lean),
     hip=[p[0]-.11*lk+.05*f-.08*r,p[1]-sq+.02*f],sh=[p[2]-.23*lk+.13*f-.2*r,p[3]-sq*1.3-.08*f+.01*r],
-    noh=st.trick==='noh',free=st.trick==='one',hand=[p[4]-(free?.1*k:0),p[5]],loose=free||noh||st.trick==='seatbar',bend=noh&&st.style===2?1:-1,handF=[p[6],p[7]],foot=[p[8],p[9]],footF=[p[10],p[11]];
+    noh=st.trick==='noh',free=st.trick==='one'||!!st.oh,hand=[p[4]-(free?.1*k:0),p[5]],loose=free||noh||st.trick==='seatbar',bend=noh&&st.style===2?1:-1,handF=[p[6],p[7]],foot=[p[8],p[9]],footF=[p[10],p[11]];
   if(noh){const ox=sh[0]-p[2],oy=sh[1]-p[3];for(const h of[hand,handF]){h[0]+=ox;h[1]+=oy}}  /* руки едут вместе с корпусом */
   else if(!(st.prev==='noh'&&st.hop<HOP)){const bar=handF,dx=sh[0]-bar[0],dy=sh[1]-bar[1],d=Math.hypot(dx,dy),max=.5;
     if(d>max){const m=(d-max)/d;sh[0]-=dx*m;sh[1]-=dy*m;hip[0]-=dx*m*.6;hip[1]-=dy*m*.6}}
@@ -583,6 +618,11 @@ function rider(part){
     if(st.trick==='dhand')dragSp(handF);if(TE.c){const J=TE.c,mm=[sh[0]+(ef[0]-sh[0])*.45,sh[1]+(ef[1]-sh[1])*.45];limb([sh,ef],mix(TONE,'#000000',.25),.085);limb([ef,handF],mix(TONE,'#000000',.25),.07);limb([sh,mm],mix(J,'#000000',.3),.11)}else{limb([sh,ef],SK.a3,.095);limb([ef,handF],SK.a4,.075)}circ(handF[0],handF[1],.046,'#14161b');
     return;
   }
+  if(!st.crash&&!V.ev&&vid!=='g2'){      /* тормозная педаль справа от подножки: нога давит носком вниз */
+    const bx=.53,by=.40,bp=st.bp||0,pv=[bx-.13,by-.075],pd=[bx+.12,by-.035-.05*bp];
+    line([pv,[pv[0]-.14,pv[1]-.05+.035*bp]],'#7d838f',.018);
+    line([pv,pd],OUT,.05);line([pv,pd],'#9aa0ab',.03);line([[pd[0]-.04,pd[1]],[pd[0]+.035,pd[1]]],'#2a2d35',.05);circ(pv[0],pv[1],.022,'#c9ced6');
+    if(!FOOT_OFF.includes(st.trick)&&st.trick!=='seatbar'&&bp>.001){foot[0]+=.012*bp;foot[1]-=.05*bp}}
   const knee=ik(hip,foot,.39,.4,1),elbow=ik(sh,[hand[0]-.02,hand[1]-.035*st.grip*(loose?0:1)],al,al,bend);
   /* нога: штаны, наколенник, ботинок */
   if(st.trick==='saddle'){const k2=ik(hip,footF,.39,.4,1);legDraw(hip,footF,k2,1)}
@@ -867,7 +907,7 @@ function scooter(withRider){
 }
 
 function draw(){
-  const k=Math.max(0,Math.min(1,st.v/27)),Z=S*(1-k*.09),gy=H-Math.max(200,H*.27),bx=W/2-Z*.65+k*Z*.22,cam=st.x*dir*1.7;
+  const k=Math.max(0,Math.min(1,st.v/27)),Z=S*(1-k*.09),gy=H-Math.max(200,H*.27)+(innerWidth>innerHeight?34:0),bx=W/2-Z*.65+k*Z*.22,cam=st.x*dir*1.7;
   const TD=tod(),MP=MAPS[mapId],nd=TD.nd,ang=TD.p*6.2832,e=Math.cos(ang);
   let gr=g.createLinearGradient(0,0,0,gy);gr.addColorStop(0,TD.c[0]);gr.addColorStop(.6,TD.c[1]);gr.addColorStop(1,TD.c[2]);
   g.fillStyle=gr;g.fillRect(0,0,W,gy);
@@ -1015,7 +1055,10 @@ let fading=false;
 function blink(fn){if(fading)return;fading=true;$('fade').classList.add('on');setTimeout(()=>{fn();$('fade').classList.remove('on');fading=false},500)}
 function openShop(){shopOpen=true;setG(false);setB(false);blink(()=>{shopUI();$('shop').hidden=false;gShow();$('cards').querySelector('.cur').scrollIntoView({inline:'center',block:'nearest'})})}
 function closeShop(){blink(()=>{$('shop').hidden=true;pause()})}
-$('menub').addEventListener('click',e=>{e.currentTarget.blur();if(fading)return;menuOpen=true;shopOpen=true;setG(false);setB(false);reset();mapUI();$('menu').hidden=false});
+function openMainMenu(){if(fading)return;menuOpen=true;shopOpen=true;setG(false);setB(false);mapUI();$('menu').hidden=false;pause()}
+$('menub').addEventListener('click',e=>{e.currentTarget.blur();openMainMenu()});
+$('settingsGear').addEventListener('click',e=>{e.currentTarget.blur();openMainMenu()});
+$('menuShop').addEventListener('click',()=>{$('menu').hidden=true;menuOpen=false;openShop()});
 $('shopb').addEventListener('click',e=>{e.currentTarget.blur();openShop()});
 $('shopClose').addEventListener('click',closeShop);
 let menuOpen=true,setOpen=false;shopOpen=true;
@@ -1026,6 +1069,22 @@ $('play').addEventListener('click',()=>{menuOpen=false;$('menu').hidden=true;pau
 function testUI(){$('tester').innerHTML=[['0','Выкл'],['1','Вкл']].map(([k,n])=>`<button class="chip${(k==='1')===tester?' cur':''}" data-ts="${k}">${n}</button>`).join('')}
 function openSet(){setOpen=true;gameChips();shopOpen=true;setG(false);setB(false);timeUI();testUI();$('sNick').textContent=prof.nick;$('settings').hidden=false}
 function closeSet(){setOpen=false;$('settings').hidden=true;pause()}
+/* Персональная раскладка сенсорных кнопок: сохраняется на этом устройстве. */
+let layoutEdit=false,layoutDrag=null,controlOffsets={};
+try{controlOffsets=JSON.parse(localStorage.getItem('pit_control_positions'))||{}}catch(e){controlOffsets={}}
+const movableControls=()=>Array.from(document.querySelectorAll('#app .pad button,#app .tricks button'));
+function applyControlPositions(){for(const b of movableControls()){const v=controlOffsets[b.id||b.dataset.t||'style'];if(v&&Number.isFinite(v.x)&&Number.isFinite(v.y))b.style.translate=`${v.x}vw ${v.y}vh`;else b.style.translate=''}}
+function saveControlPositions(){try{localStorage.setItem('pit_control_positions',JSON.stringify(controlOffsets))}catch(e){}}
+function startLayoutEdit(){layoutEdit=true;setOpen=false;$('settings').hidden=true;$('layoutEditor').hidden=false;$('app').classList.add('layout-edit');shopOpen=false;applyControlPositions()}
+function finishLayoutEdit(){layoutEdit=false;layoutDrag=null;$('layoutEditor').hidden=true;$('app').classList.remove('layout-edit');pause()}
+$('editControls').addEventListener('click',startLayoutEdit);
+$('layoutDone').addEventListener('click',finishLayoutEdit);
+$('layoutReset').addEventListener('click',()=>{controlOffsets={};saveControlPositions();applyControlPositions()});
+applyControlPositions();
+addEventListener('pointerdown',e=>{if(!layoutEdit)return;const b=e.target.closest('#app .pad button,#app .tricks button');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const key=b.id||b.dataset.t||'style',v=controlOffsets[key]||{x:0,y:0};layoutDrag={b,key,startX:e.clientX,startY:e.clientY,baseX:v.x,baseY:v.y,pointerId:e.pointerId};try{b.setPointerCapture(e.pointerId)}catch(_){}},{capture:true});
+addEventListener('pointermove',e=>{if(!layoutEdit||!layoutDrag||e.pointerId!==layoutDrag.pointerId)return;e.preventDefault();e.stopImmediatePropagation();const d=layoutDrag,x= Math.max(-45,Math.min(45,d.baseX+(e.clientX-d.startX)/Math.max(1,innerWidth)*100)),y=Math.max(-45,Math.min(45,d.baseY+(e.clientY-d.startY)/Math.max(1,innerHeight)*100));controlOffsets[d.key]={x,y};d.b.style.translate=`${x}vw ${y}vh`;},{capture:true,passive:false});
+function stopLayoutDrag(e){if(!layoutDrag||e.pointerId!==layoutDrag.pointerId)return;e.stopImmediatePropagation();saveControlPositions();layoutDrag=null}
+addEventListener('pointerup',stopLayoutDrag,{capture:true});addEventListener('pointercancel',stopLayoutDrag,{capture:true});
 $('setb').addEventListener('click',e=>{e.currentTarget.blur();openSet()});
 $('menuSet').addEventListener('click',openSet);$('setClose').addEventListener('click',closeSet);
 $('tchips').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;timeMode=b.dataset.tm;if(timeMode==='auto')tp=.22;saveEnv();timeUI()});
@@ -1119,7 +1178,7 @@ $('oRoomCode').addEventListener('click',()=>{try{navigator.clipboard.writeText(r
 for(const id of['oCode','oSrv']){const el=$(id);el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();id==='oCode'?doJoin():$('oPub').click()}else if(e.key==='Escape')closeOnl()});el.addEventListener('keyup',e=>e.stopPropagation())}
 /* отправка своего состояния: 20 раз/с, идёт и когда открыт магазин/меню */
 setInterval(()=>{if(!sock||!room||!st)return;const r=x=>Math.round(x*1000)/1000;
-  sock.volatile.emit('state',{x:r(st.x),v:r(st.v),a:r(st.a),sr:r(st.sr),sf:r(st.sf),ln:r(st.lean),gp:r(st.grip),fl:r(st.fly),th:st.th?1:0,br:st.br?1:0,wm:st.wm?1:0,lg:st.leg?1:0,cr:st.crash?1:0,tr:st.trick,sy:st.style,vh:vid,d:dir,pc:['pl','ac','fork'].map(k=>{const v=(custom[vid]||{})[k];return v===undefined?-1:v}),g:[gearEq.h,gearEq.s,gearEq.t,gearEq.b,gearEq.f]})},50);
+  sock.volatile.emit('state',{x:r(st.x),v:r(st.v),a:r(st.a),sr:r(st.sr),sf:r(st.sf),ln:r(st.lean),gp:r(st.grip),fl:r(st.fly),th:st.th?1:0,br:st.br?1:0,wm:st.wm?1:0,lg:st.leg?1:0,cr:st.crash?1:0,tr:st.trick,oh:st.oh?1:0,sy:st.style,vh:vid,d:dir,pc:['pl','ac','fork'].map(k=>{const v=(custom[vid]||{})[k];return v===undefined?-1:v}),g:[gearEq.h,gearEq.s,gearEq.t,gearEq.b,gearEq.f]})},50);
 /* удалённый игрок: подмена глобалов, чтобы bike()/rider()/pose() рисовали именно его */
 function asEntity(e,fn){const sv=[st,V,vid,R,RF,WB,POSE,tiltG];st=e.st;vid=e.vid;V=e.pv||ORIG[vid];useGear(e.gear||DEFGEAR);R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;
   try{fn()}finally{[st,V,vid,R,RF,WB,POSE,tiltG]=sv;useGear(gearEq)}}
@@ -1135,7 +1194,7 @@ function stepRemote(e,dt){
   const px=T.x+(T.cr?0:e.dir*T.v*age);
   if(Math.abs(px-s.x)>25||(s.crash&&!T.cr))s.x=px;else s.x+=(px-s.x)*k;      /* предсказание между снимками + сглаживание */
   for(const[a,b]of[['v','v'],['a','a'],['sr','sr'],['sf','sf'],['lean','ln'],['grip','gp'],['fly','fl']])s[a]+=(T[b]-s[a])*k;
-  s.th=T.th;s.br=T.br;s.wm=!!T.wm;s.leg=T.lg;s.crash=T.cr?1:0;
+  s.oh=!!T.oh;s.ok=(s.ok||0)+((s.oh?1:0)-(s.ok||0))*Math.min(1,dt*8);s.bp=(s.bp||0)+((T.br?1:0)-(s.bp||0))*Math.min(1,dt*18);s.th=T.th;s.br=T.br;s.wm=!!T.wm;s.leg=T.lg;s.crash=T.cr?1:0;
   if(tr!==s.trick||sy!==s.style){const soft=tr===s.trick;asEntity(e,()=>{s.from=pose().slice()});s.prev=s.trick;s.trick=tr;s.style=sy;s.soft=soft;s.dur=soft&&tr==='flam'?.5:0;s.hop=soft?CROUCH:0;s.landed=true}
   easeFs(s,dt);s.hop+=dt;s.clock+=dt;s.wheel+=s.v*dt/VEH[e.vid].R;
   s.stk+=((e.vid==='g2'&&s.trick!=='stand'&&s.trick!=='flam'?1:0)-s.stk)*Math.min(1,dt*7);
@@ -1189,8 +1248,8 @@ function stunt(dt){
   if(cm.st!==st){if(cm.n)comboShow('',0);cm={st,n:0,down:0,cool:0,tr:st.trick,sy:st.style,lg:st.leg,len:0}}
   if(st.crash){if(cm.n)comboShow('Комбо сгорело',1500);cm.n=0;cm.len=0;return}
   const up=st.a>.12&&st.v>1;cm.cool-=dt;
-  const changed=(st.trick!==cm.tr&&st.trick!=='sit')||st.style!==cm.sy||st.leg!==cm.lg;
-  cm.tr=st.trick;cm.sy=st.style;cm.lg=st.leg;
+  const changed=(st.trick!==cm.tr&&st.trick!=='sit')||st.style!==cm.sy||st.leg!==cm.lg||(!!st.oh&&!cm.oh);
+  cm.oh=!!st.oh;cm.tr=st.trick;cm.sy=st.style;cm.lg=st.leg;
   if(up){cm.down=0;cm.len+=st.v*dt;prog('time',dt);prog('dist',st.v*dt);prog('long',cm.len,true);
     if(changed&&cm.cool<=0){cm.n++;cm.cool=.4;prog('tricks',1);prog('combo',cm.n,true);comboShow('КОМБО x'+cm.n)}}
   else if((cm.down+=dt)>.3){cm.len=0;
