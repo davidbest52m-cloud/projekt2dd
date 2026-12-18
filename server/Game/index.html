@@ -144,6 +144,33 @@ button:focus-visible{outline:3px solid #fff}
 #roomhud{position:absolute;left:16px;top:250px;max-width:170px;background:rgba(14,18,28,.72);border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.5;cursor:pointer}
 #roomhud b{display:block;font-size:13px;color:var(--wheelie)}
 #toast{position:absolute;top:60px;left:0;right:0;text-align:center;pointer-events:none;z-index:4}#toast span{display:inline-block;background:rgba(14,18,28,.88);padding:6px 14px;border-radius:8px;font-weight:700;font-size:13px}
+
+/* ===== кнопки управления: тёмные полупрозрачные круги (стиль как на фото) ===== */
+.util{display:contents}
+#app .pad button,#app .tricks button,#app .tricks #style{background:rgba(48,46,44,.62);color:#fff;border:2px solid transparent;box-shadow:none;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent;transition:background .08s,border-color .08s,transform .08s}
+#app .pad button{width:76px;height:76px;font-size:15px;border-radius:50%;justify-self:center;align-self:end;padding:0}
+#app .pad #bGas{width:84px;height:84px}
+#app .pad #bBrake,#app .pad #bGas{border-color:rgba(229,72,59,.85)}
+#app .tricks button,#app .tricks #style{border-radius:999px}
+#app .pad button.on{transform:scale(.93);background:rgba(98,94,90,.8);filter:none}
+#app .pad #bW.active,#app .tricks button.active{background:rgba(255,194,26,.34);border-color:var(--wheelie);color:#fff}
+#app .tricks #style{border-color:var(--wheelie)}
+/* альбомный экран: раскладка как на фото */
+@media (orientation:landscape){
+ #app{--tb:min(18vh,104px);--tg:min(1vh,6px);--gas:min(30vh,176px);--brk:min(31vh,186px);--pop:min(21vh,126px);--m:max(16px,env(safe-area-inset-left,0px));--mr:max(16px,env(safe-area-inset-right,0px))}
+ #app .pad{top:0;left:0;right:0;bottom:0;display:block;pointer-events:none}
+ #app .pad button{position:absolute;pointer-events:auto;margin:0;font-size:clamp(13px,3.6vh,20px)}
+ #app .pad button small{display:none}
+ #app .pad #bBrake{left:var(--m);bottom:14px;width:var(--brk);height:var(--brk)}
+ #app .pad #bW{left:calc(var(--m) + var(--brk) + 1.5vh);bottom:14px;width:var(--pop);height:var(--pop);font-size:clamp(12px,3.2vh,18px)}
+ #app .pad #bGas{right:var(--mr);bottom:14px;width:var(--gas);height:var(--gas)}
+ #app .tricks,#app .tricks.six{left:auto;right:calc(var(--mr) + var(--gas) + 2vh);bottom:14px;width:calc(var(--tb)*3 + var(--tg)*2);grid-template-columns:repeat(3,var(--tb));grid-auto-rows:var(--tb);gap:var(--tg)}
+ #app .tricks button,#app .tricks #style,#app .tricks.six #style{position:static;right:auto;bottom:auto;width:var(--tb);height:var(--tb);border-radius:50%;font-size:clamp(9px,2.5vh,13px);line-height:1.15;padding:2px}
+ #app .util{display:grid;position:absolute;left:var(--m);top:112px;grid-template-columns:repeat(3,auto);gap:6px;justify-content:start;pointer-events:none}
+ #app .util button{position:static;pointer-events:auto;height:32px;font-size:11px;padding:0 9px;white-space:nowrap}
+ #app #money{top:76px;left:var(--m)}
+ #app #roomhud{top:76px;left:50%;transform:translateX(-50%);max-width:130px;text-align:center}
+}
 </style>
 <div id="app">
   <canvas id="c"></canvas>
@@ -155,13 +182,13 @@ button:focus-visible{outline:3px solid #fff}
   <div id="money"></div>
   <div id="mode" hidden><span>ВИЛЛИ МОД ВКЛЮЧЕН</span></div>
   <div id="msg">Зажми ГАЗ, чтобы поехать</div>
-  <button id="snd">Звук: вкл</button>
+  <div class="util"><button id="snd">Звук: вкл</button>
   <button id="menub">☰ Меню</button>
   <button id="dayb">📋 Задания</button>
   <button id="turnb">⇄ Разворот</button>
   <button id="gearb">🧢 Экипировка</button>
   <button id="shopb">🛒 Магазин</button>
-  <button id="setb">⚙ Настройки</button><button id="profb">👤 Профиль</button>
+  <button id="setb">⚙ Настройки</button><button id="profb">👤 Профиль</button></div>
   <div class="tricks">
     <button data-t="one">Ванхенд</button><button data-t="stand">Стоя</button><button data-t="flam">Фламинго</button><button data-t="cross">Кросфут</button><button data-t="knick">Кникнок</button><button data-t="noh">No Hand</button><button data-t="swap">Поменять</button><button data-t="hand">Хендраг</button><button data-t="dhand">2 хендрага</button><button data-t="saddle">Седло</button><button data-t="seatbar">Нога на руле</button>
     <button id="style" hidden>Стиль<small></small></button>
@@ -467,7 +494,6 @@ function nextStyle(){
 function trickUI(){const b2=$('style'),sq=vid==='g2'&&st.trick==='stand'||vid!=='g2'&&st.trick==='flam';b2.hidden=!(st.trick==='noh'||sq);b2.firstChild.textContent=sq?'Поменять':'Стиль';b2.querySelector('small').textContent=sq?'ногу':STYLES[st.style];for(const b of document.querySelectorAll('[data-t]'))b.classList.toggle('active',b.dataset.t===st.trick)}
 function takeoff(){st.srV-=1.1;st.sfV-=(st.a<.15?.8:0);dust(0,0,5,'#b59a77')}
 function land(){
-  st.ring=.001;st.flash=1;
   for(let i=0;i<14;i++)st.parts.push({x:.45,y:.04,vx:(Math.random()-.5)*5,vy:.5+Math.random()*1.6,l:.35,c:'#ffd45a'});
   const hard={seatbar:1.3,dhand:.9,saddle:.8,flam:1.8,stand:1.25,cross:1.35,knick:1.35,one:.6,sit:1.15,noh:.7,hand:.9}[st.trick];
   st.srV+=1.25*hard;st.sfV+=(st.a<.15?.95*hard:0);st.shake=Math.max(st.shake,.3*hard);
@@ -903,7 +929,6 @@ function draw(){
   g.save();g.translate(0,R);g.rotate(st.a);g.translate(0,-R);bike(!st.crash);g.restore();
   if(st.crash){const t=Math.min(st.fly,.8),x=.3-t*1.3-st.sl,y=Math.max(.2,.95+t*1.6-t*t*3.6)+(st.fly>.8&&st.v>.3?Math.sin(st.fly*40)*.012:0);
     g.save();g.translate(x,y);g.rotate(Math.min(1.5,t*2.2));st.sr=st.sf=0;g.translate(-.34,-.93);rider();g.restore()}
-  if(st.ring){const q=st.ring/.45;g.strokeStyle=`rgba(255,226,170,${1-q})`;g.lineWidth=.05*(1-q)+.008;g.beginPath();g.ellipse(.65,.02,.3+q*1.3,.04+q*.14,0,0,7);g.stroke()}
   for(const p of st.parts){g.globalAlpha=Math.min(1,p.l*1.6);circ(p.x,p.y,p.sp?.022:.045,p.c)}
   g.globalAlpha=1;g.restore();
 
@@ -916,7 +941,6 @@ function draw(){
   }
   /* столбики у дороги проносятся мимо */
   layer(1.6,S*1.7,x=>{const b=k*S*.45,y=gy+S*.08;g.fillStyle=`rgba(240,236,225,${(1-k*.55)*(1-nd*.6)})`;g.fillRect(x,y,7+b,S*.2);g.fillStyle=`rgba(229,72,59,${(1-k*.45)*(1-nd*.6)})`;g.fillRect(x,y+S*.04,7+b,S*.05)});
-  if(st.flash>.6){g.fillStyle=`rgba(255,240,200,${(st.flash-.6)*.3})`;g.fillRect(0,0,W,H)}
   /* датчик угла */
   if(st.wm||st.a>.05){const cx=W/2,cy=gy+49,r=38,A=x=>Math.PI+x/(Math.PI/2)*Math.PI;
     const arc=(a,b,c)=>{g.strokeStyle=c;g.lineWidth=8;g.beginPath();g.arc(cx,cy,r,A(a),A(b));g.stroke()};
