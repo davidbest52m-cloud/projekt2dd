@@ -24,6 +24,17 @@ const VEHICLES = new Set(['old', 'kayo', 'sur', 'thor', 'rex', 'volt', 'g2', 'w0
 // трюки, у которых есть поза: у самоката (g2) нет «кросфута» и «кникнока» — такой state клиенты отрисовать не смогут
 const PIT_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'cross', 'knick', 'noh', 'hand', 'dhand', 'saddle']);
 const SCOOTER_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'noh', 'hand']);
+// экипировка и покраска: допустимые id (должны совпадать с игрой)
+const GEAR_IDS = [
+  new Set(['cross', 'blue', 'road', 'retro', 'neon', 'gold', 'city', 'skate', 'velo', 'hard', 'pink']),   // шлем
+  new Set(['red', 'blue', 'green', 'black', 'white', 'neon', 'gold']),                                     // скин
+  new Set(['none', 'white', 'black', 'red', 'blue', 'yellow', 'green']),                                   // майка
+  new Set(['none', 'jeans', 'black', 'khaki', 'red', 'white']),                                            // шорты
+  new Set(['none', 'white', 'black', 'red', 'neon', 'gold'])                                               // кроссовки
+];
+const GEAR_DEF = ['cross', 'red', 'none', 'none', 'none'];
+const cleanGear = g => GEAR_DEF.map((d, i) => (Array.isArray(g) && typeof g[i] === 'string' && GEAR_IDS[i].has(g[i])) ? g[i] : d);
+const cleanPaint = pc => [0, 1, 2].map(i => (Array.isArray(pc) && Number.isInteger(pc[i]) && pc[i] >= -1 && pc[i] <= 6) ? pc[i] : -1);
 const NICK_RE = /^[\p{L}\p{N}_]{3,16}$/u;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // без O/0/I/1
 const CODE_LEN = 5;
@@ -194,7 +205,9 @@ io.on('connection', socket => {
       ln: num(s.ln, -1.5, 1.5), gp: num(s.gp, 0, 1), fl: num(s.fl, 0, 10),
       th: s.th ? 1 : 0, br: s.br ? 1 : 0, wm: s.wm ? 1 : 0, lg: s.lg ? 1 : 0, cr: s.cr ? 1 : 0,
       tr: (vh === 'g2' ? SCOOTER_TRICKS : PIT_TRICKS).has(s.tr) ? s.tr : 'sit', sy: [0, 1, 2].includes(s.sy) ? s.sy : 0, vh,
-      d: s.d < 0 ? -1 : 1     // направление движения (разворот)
+      d: s.d < 0 ? -1 : 1,    // направление движения (разворот)
+      pc: cleanPaint(s.pc),   // покраска байка: пластик, наклейки, вилка (-1 = заводской)
+      g: cleanGear(s.g)       // шлем, скин, майка, шорты, кроссовки
     };
     room.dirty = true;
     if (vh !== p.vehicle) { p.vehicle = vh; io.to(room.code).emit('room:update', roomInfo(room)); }
