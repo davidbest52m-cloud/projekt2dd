@@ -353,7 +353,7 @@ function spring(a,b,r,turns){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)
 const POSE_K={
   sit:  [.37,.90, .63,1.29, .79,1.08, .79,1.09, .53,.40, .58,.42],
   one:  [.36,.93, .55,1.38, .37,.89, .79,1.09, .53,.40, .58,.42],
-  stand:[.46,1.18,.65,1.62, .79,1.09, .79,1.10, .53,.40, .58,.42],
+  stand:[.30,1.46, .60,1.60, .79,1.09, .79,1.10, .30,.95, .12,.95],      /* стоит на седле двумя ногами */
   flam: [.19,1.71,.60,1.54, .80,1.085,.80,1.09,-.47,1.66,.12,.93],
   cross:[.33,1.07,.52,1.51, .79,1.08, .79,1.09,1.14,1.12,.56,.42],
   knick:[.38,1.15,.65,1.54, .79,1.08, .79,1.09,-.33,.92, .57,.42]};
@@ -466,19 +466,35 @@ function ghosts(){
     line([[p[0],p[1]],[p[2],p[3]]],'#ff8a6a',.2);line([[p[0],p[1]],[p[8],p[9]]],'#ffb08a',.1);line([[p[2],p[3]],[p[4],p[5]]],'#ffb08a',.08);circ(p[2]+.07,p[3]+.19,.13,'#fff')}
   g.globalAlpha=1;
 }
-function legDraw(hip,ft,knee){
-  limb([hip,knee],SK.p,.15);limb([knee,[ft[0],ft[1]+.07]],SK.p,.11);
-line([[hip[0]+.02,hip[1]+.03],[knee[0],knee[1]+.03]],SK.a,.028);
-shape([[ft[0]-.075,ft[1]+.22],[ft[0]+.045,ft[1]+.22],[ft[0]+.055,ft[1]+.08],[ft[0]+.17,ft[1]+.04],[ft[0]+.17,ft[1]-.035],[ft[0]-.07,ft[1]-.035]],'#e9e6de');
-for(let i=0;i<3;i++)line([[ft[0]-.065,ft[1]+.04+i*.06],[ft[0]+.045,ft[1]+.04+i*.06]],'#20232b',.014);
-line([[ft[0]-.07,ft[1]-.035],[ft[0]+.17,ft[1]-.035]],OUT,.035);
-circ(knee[0],knee[1],.078,OUT);circ(knee[0],knee[1],.065,'#e9e6de');circ(knee[0]+.01,knee[1]+.01,.028,SK.a);
+const TONE='#c98d68';
+function shoe(ft){
+  if(SN.c){shape([[ft[0]-.07,ft[1]+.09],[ft[0]+.04,ft[1]+.09],[ft[0]+.07,ft[1]+.04],[ft[0]+.17,ft[1]+.03],[ft[0]+.17,ft[1]-.035],[ft[0]-.07,ft[1]-.035]],SN.c);
+    line([[ft[0]-.07,ft[1]-.03],[ft[0]+.17,ft[1]-.03]],'#f4f4f4',.03);line([[ft[0]+.0,ft[1]+.08],[ft[0]+.1,ft[1]+.035]],'#f4f4f4',.012);return}
+  shape([[ft[0]-.075,ft[1]+.22],[ft[0]+.045,ft[1]+.22],[ft[0]+.055,ft[1]+.08],[ft[0]+.17,ft[1]+.04],[ft[0]+.17,ft[1]-.035],[ft[0]-.07,ft[1]-.035]],'#e9e6de');
+  for(let i=0;i<3;i++)line([[ft[0]-.065,ft[1]+.04+i*.06],[ft[0]+.045,ft[1]+.04+i*.06]],'#20232b',.014);
+  line([[ft[0]-.07,ft[1]-.035],[ft[0]+.17,ft[1]-.035]],OUT,.035)}
+function legDraw(hip,ft,knee,far){
+  const bare=!!SH.c,w=far?.87:1;
+  if(bare){limb([hip,knee],TONE,.13*w);limb([knee,[ft[0],ft[1]+.07]],TONE,.09*w);const m=[hip[0]+(knee[0]-hip[0])*.62,hip[1]+(knee[1]-hip[1])*.62];limb([hip,m],SH.c,.18*w);line([hip,m],mix(SH.c,'#000000',.25),.012)}
+  else{limb([hip,knee],SK.p,.15);limb([knee,[ft[0],ft[1]+.07]],SK.p,.11);line([[hip[0]+.02,hip[1]+.03],[knee[0],knee[1]+.03]],SK.a,.028)}
+  shoe(ft);
+  if(!bare){circ(knee[0],knee[1],.078,OUT);circ(knee[0],knee[1],.065,'#e9e6de');circ(knee[0]+.01,knee[1]+.01,.028,SK.a)}
 }
 function dragSp(h){
   if(st.v>1.5){const c=Math.cos(st.a),n=Math.sin(st.a),wy=h[0]*n+(h[1]-R)*c+R;if(wy<.12){const ux=-c+.35*n,uy=n+.35*c;
     for(let i=0;i<7;i++){const l=.05+Math.random()*.15,j=(Math.random()-.5)*.08;line([[h[0],h[1]-.03],[h[0]+ux*l+j,h[1]-.03+uy*l+Math.random()*.05]],i%2?'#ffd45a':'#ff8a1f',.012)}}}
 }
+function halfHelm(hx,hy){
+  circ(hx+.01,hy-.01,.128,TONE);circ(hx+.095,hy+.015,.014,'#14161b');poly([[hx+.125,hy-.005],[hx+.175,hy-.04],[hx+.12,hy-.05]],TONE);line([[hx+.1,hy-.07],[hx+.15,hy-.07]],'#8a4a32',.01);
+  const pts=[];for(let t=-.25;t<=3.4;t+=.15)pts.push([hx+.158*Math.cos(t),hy+.01+.158*Math.sin(t)]);
+  const hg=g.createLinearGradient(hx,hy+.17,hx,hy);hg.addColorStop(0,HM.w);hg.addColorStop(1,HM.w2);
+  g.fillStyle=hg;g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill();g.strokeStyle=OUT;g.lineWidth=.014;g.stroke();
+  shape([[hx+.1,hy+.1],[hx+.22,hy+.055],[hx+.165,hy+.035]],HM.c);
+  line([[hx-.12,hy+.1],[hx+.0,hy+.15],[hx+.12,hy+.11]],HM.s,.016);for(let i=0;i<3;i++)line([[hx-.08+i*.06,hy+.07],[hx-.05+i*.06,hy+.12]],'rgba(0,0,0,.25)',.012);
+  line([[hx-.01,hy+.01],[hx+.02,hy-.11]],'#14161b',.012);line([[hx+.02,hy-.11],[hx+.09,hy-.115]],'#14161b',.012);
+}
 function rider(part){
+  const J1=TE.c||SK.j1,J2=TE.c?mix(TE.c,'#000000',.2):SK.j2;
   const k=Math.min(1,st.a/BAL),sq=(st.sr+st.sf)*.55,[p0,up0]=upright(pose()),p=flamLeg(p0),lk=st.trick==='flam'||st.from[1]>1.5?0:k*(1-st.stk),up=vid==='g2'&&!st.crash?-(st.a+tiltG):up0,
     f=Math.max(0,-st.lean),r=Math.max(0,st.lean),
     hip=[p[0]-.11*lk+.05*f-.08*r,p[1]-sq+.02*f],sh=[p[2]-.23*lk+.13*f-.2*r,p[3]-sq*1.3-.08*f+.01*r],
@@ -488,25 +504,28 @@ function rider(part){
     if(d>max){const m=(d-max)/d;sh[0]-=dx*m;sh[1]-=dy*m;hip[0]-=dx*m*.6;hip[1]-=dy*m*.6}}
   let farL=.27;
   if(st.trick==='dhand'){const m=Math.min(1,st.hop/HOP),e2=m*m*(3-2*m),sa=Math.sin(st.a),ca=Math.cos(st.a),
-    a1=[sh[0]-sa*.98,sh[1]-ca*.98],a2=[sh[0]-sa*.86,sh[1]-ca*.86];                /* руки висят строго вниз к земле */
-    hand[0]+=(a1[0]-hand[0])*e2;hand[1]+=(a1[1]-hand[1])*e2;handF[0]+=(a2[0]-handF[0])*e2;handF[1]+=(a2[1]-handF[1])*e2;farL=.27+.18*e2}
+    a1=[sh[0]-sa*.62,sh[1]-ca*.62],a2=[sh[0]-sa*.56,sh[1]-ca*.56];                /* руки висят строго вниз к земле */
+    hand[0]+=(a1[0]-hand[0])*e2;hand[1]+=(a1[1]-hand[1])*e2;handF[0]+=(a2[0]-handF[0])*e2;handF[1]+=(a2[1]-handF[1])*e2;farL=.27+.03*e2}
   const hd=st.trick==='hand'||st.trick==='dhand'||((st.prev==='hand'||st.prev==='dhand')&&st.hop<HOP);let al=.27;
-  if(hd){const dx=hand[0]-sh[0],dy=hand[1]-sh[1],d=Math.hypot(dx,dy);if(d>.98){hand[0]=sh[0]+dx/d*.98;hand[1]=sh[1]+dy/d*.98}al=Math.min(.5,Math.max(.27,Math.min(d,.98)/1.95))}
+  if(hd){const dx=hand[0]-sh[0],dy=hand[1]-sh[1],d=Math.hypot(dx,dy);if(d>.62){hand[0]=sh[0]+dx/d*.62;hand[1]=sh[1]+dy/d*.62}al=Math.min(.32,Math.max(.27,Math.min(d,.62)/1.95))}
   if(part==='far'){                                           /* дальние рука и нога, за байком */
     const kf=ik(hip,footF,.39,.4,1),ef=ik(sh,handF,farL,farL,bend);
     const fl=st.trick==='flam';
-    if(st.trick!=='saddle'){limb([hip,kf],fl?SK.p:SK.pd,fl?.15:.13);limb([kf,footF],fl?SK.p:SK.pd,fl?.115:.1);line([footF,[footF[0]+.13,footF[1]-.01]],fl?'#e9e6de':'#8d8a84',fl?.11:.085)}
-    if(st.trick==='dhand')dragSp(handF);limb([sh,ef],SK.a3,.095);limb([ef,handF],SK.a4,.075);circ(handF[0],handF[1],.046,'#14161b');
+    if(st.trick!=='saddle'){
+      if(SH.c){limb([hip,kf],mix(TONE,'#000000',.25),.12);limb([kf,footF],mix(TONE,'#000000',.25),.08);const m=[hip[0]+(kf[0]-hip[0])*.62,hip[1]+(kf[1]-hip[1])*.62];limb([hip,m],mix(SH.c,'#000000',.2),.16)}
+      else{limb([hip,kf],fl?SK.p:SK.pd,fl?.15:.13);limb([kf,footF],fl?SK.p:SK.pd,fl?.115:.1)}
+      if(SN.c)line([footF,[footF[0]+.13,footF[1]-.01]],mix(SN.c,'#000000',.2),fl?.1:.08);else line([footF,[footF[0]+.13,footF[1]-.01]],fl?'#e9e6de':'#8d8a84',fl?.11:.085)}
+    if(st.trick==='dhand')dragSp(handF);if(TE.c){const J=TE.c,mm=[sh[0]+(ef[0]-sh[0])*.45,sh[1]+(ef[1]-sh[1])*.45];limb([sh,ef],mix(TONE,'#000000',.25),.085);limb([ef,handF],mix(TONE,'#000000',.25),.07);limb([sh,mm],mix(J,'#000000',.3),.11)}else{limb([sh,ef],SK.a3,.095);limb([ef,handF],SK.a4,.075)}circ(handF[0],handF[1],.046,'#14161b');
     return;
   }
   const knee=ik(hip,foot,.39,.4,1),elbow=ik(sh,[hand[0]-.02,hand[1]-.035*st.grip*(loose?0:1)],al,al,bend);
   /* нога: штаны, наколенник, ботинок */
-  if(st.trick==='saddle'){const k2=ik(hip,footF,.39,.4,1);legDraw(hip,footF,k2)}
+  if(st.trick==='saddle'){const k2=ik(hip,footF,.39,.4,1);legDraw(hip,footF,k2,1)}
   legDraw(hip,foot,knee);
   /* корпус */
   const dx=sh[0]-hip[0],dy=sh[1]-hip[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,
     P=(t,o)=>[hip[0]+ux*t*L+uy*o,hip[1]+uy*t*L-ux*o];
-  shape([P(-.05,-.09),P(.35,-.1),P(.8,-.17),P(1.07,-.08),P(1.06,.08),P(.7,.14),P(.2,.11),P(-.08,.08)],grad(P(.5,.14)[0],P(.5,.14)[1],P(.5,-.14)[0],P(.5,-.14)[1],SK.j1,SK.j2));
+  shape([P(-.05,-.09),P(.35,-.1),P(.8,-.17),P(1.07,-.08),P(1.06,.08),P(.7,.14),P(.2,.11),P(-.08,.08)],grad(P(.5,.14)[0],P(.5,.14)[1],P(.5,-.14)[0],P(.5,-.14)[1],J1,J2));
   poly([P(.28,.11),P(.55,.13),P(.86,-.14),P(.62,-.125)],'#f4f1e9');
   line([P(.05,-.075),P(.05,.085)],'#14161b',.05);
   shape([P(.3,-.12),P(.82,-.19),P(.9,-.13),P(.36,-.075)],'#20232b',.009);
@@ -514,14 +533,16 @@ function rider(part){
   {const c=P(.62,.015);g.save();g.translate(c[0],c[1]);g.rotate(Math.atan2(uy,ux)-Math.PI/2);g.scale(1,-1);g.fillStyle='#fff';g.font='900 .1px system-ui';g.textAlign='center';g.fillText('14',0,.035);g.restore()}
   /* шея и рука */
   limb([P(1,0),P(1.14,.02)],'#c98d68',.07);
-  limb([P(.93,0),elbow],SK.a,.11);limb([elbow,hand],SK.a2,.085);
+  if(TE.c){const a0=P(.93,0),mm=[a0[0]+(elbow[0]-a0[0])*.45,a0[1]+(elbow[1]-a0[1])*.45];limb([a0,elbow],TONE,.1);limb([elbow,hand],TONE,.08);limb([a0,mm],J1,.125)}
+  else{limb([P(.93,0),elbow],SK.a,.11);limb([elbow,hand],SK.a2,.085)}
   circ(elbow[0],elbow[1],.062,OUT);circ(elbow[0],elbow[1],.049,'#e9e6de');circ(elbow[0],elbow[1],.02,'#20232b');
   g.save();g.translate(hand[0],hand[1]);g.rotate(loose?.7:st.grip*1.05);
   circ(0,0,.058,OUT);circ(0,0,.045,'#2d313b');line([[.008,.035],[.075,.018]],'#14161b',.03);line([[-.035,.03],[.02,.045]],SK.a,.016);g.restore();
   if(hd)dragSp(hand);
   /* кроссовый шлем */
   const hx=sh[0]+.075*Math.cos(up)-.19*Math.sin(up),hy=sh[1]+.075*Math.sin(up)+.19*Math.cos(up);
-  g.save();g.translate(hx,hy);g.rotate(up);g.translate(-hx,-hy);
+  g.save();g.translate(hx,hy);g.rotate(st.crash||vid==='g2'?up:-(st.a+st.pitch));g.translate(-hx,-hy);      /* голова всегда смотрит вперёд */
+  if(HM.st==='half')halfHelm(hx,hy);else{
   const hg=g.createRadialGradient(hx+.04,hy+.07,.01,hx,hy,.19);hg.addColorStop(0,HM.w);hg.addColorStop(1,HM.w2);
   g.beginPath();g.arc(hx,hy,.15,0,7);g.fillStyle=hg;g.fill();g.strokeStyle=OUT;g.lineWidth=.014;g.stroke();
   if(HM.st==='cross')shape([[hx+.04,hy-.05],[hx+.22,hy-.08],[hx+.2,hy-.14],[hx+.04,hy-.155],[hx-.04,hy-.11]],HM.c);
@@ -532,7 +553,7 @@ function rider(part){
   line([[hx-.12,hy+.07],[hx-.03,hy+.125],[hx+.06,hy+.13]],HM.c,.028);
   line([[hx-.14,hy-.03],[hx-.07,hy-.1]],'#20232b',.022);
   line([[hx-.11,hy+.095],[hx-.02,hy+.147],[hx+.07,hy+.145]],HM.s,.016);
-  for(let i=0;i<3;i++)line([[hx+.07+i*.025,hy-.085],[hx+.085+i*.025,hy-.12]],'#7f1f17',.01);
+  for(let i=0;i<3;i++)line([[hx+.07+i*.025,hy-.085],[hx+.085+i*.025,hy-.12]],'#7f1f17',.01);}
   g.restore();
 }
 function unstretch(x,y,fn){g.save();g.translate(x,y);g.scale(1/LEN,1);g.translate(-x,-y);fn();g.restore()}
@@ -879,7 +900,7 @@ const VEH={
   bel:{pr:16000,n:'Belluga 004',d:'электромотоцикл White Siberia, 9000 Вт',ic:'🐋',R:.29,RF:.29,WB:1.15,susp:1,ev:1,acc:10,vmax:34,lift:1.25,kick:1.2,ac:'#c58bff',wht:'#e9eef6',pl:['#1a1226','#6a2fc4','#b98bff'],lab:'BELLUGA',tag:'004',eng:'9000W',fork:'#8a4de0'},
   g2:{pr:4000,n:'Электросамокат G2',d:'городской электросамокат',ic:'🛴',R:.16,RF:.16,WB:1.04,acc:3.6,vmax:12,lift:.85,kick:.8,susp:.3,ev:1}
 };
-const TL_PIT={one:'Ванхенд',stand:'Стоя',flam:'Фламинго',cross:'Кросфут',knick:'Кникнок',noh:'No Hand',hand:'Хендраг',dhand:'2 хендрага',saddle:'Седло'},TL_SC={one:'Ванхенд',stand:'Присед',flam:'Фламинго',noh:'No Hand',swap:'Поменять',hand:'Хендраг'};
+const TL_PIT={one:'Ванхенд',stand:'На седле',flam:'Фламинго',cross:'Кросфут',knick:'Кникнок',noh:'No Hand',hand:'Хендраг',dhand:'2 хендрага',saddle:'Седло'},TL_SC={one:'Ванхенд',stand:'Присед',flam:'Фламинго',noh:'No Hand',swap:'Поменять',hand:'Хендраг'};
 function setVeh(id){if(!VEH[id])id='old';vid=id;V=VEH[id];
   document.querySelectorAll('[data-t]').forEach(b=>{const t=b.dataset.t,L=(id==='g2'?TL_SC:TL_PIT)[t];b.textContent=L||'';b.hidden=!L});
   const tk=document.querySelector('.tricks');if(tk)tk.classList.toggle('six',id==='g2');R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[id]||POSE_K;try{localStorage.setItem('pit_veh',id)}catch(e){}}
@@ -1145,29 +1166,39 @@ const HELMS={cross:{n:'Кросс',pr:0,st:'cross',w:'#ffffff',w2:'#b4b2ac',c:'#
   road:{n:'Спорт',pr:400,st:'road',w:'#2a2f3a',w2:'#10131a',c:'#ff3b45',s:'#ffffff'},
   retro:{n:'Ретро',pr:600,st:'retro',w:'#ffd21a',w2:'#c79a00',c:'#14161b',s:'#ffffff'},
   neon:{n:'Неон',pr:900,st:'cross',w:'#d6ff3a',w2:'#7ec21a',c:'#14161b',s:'#ff3bd0'},
-  gold:{n:'Золотой',pr:1500,st:'road',w:'#ffe27a',w2:'#b8871a',c:'#14161b',s:'#ffffff'}};
-let gearOwn=['h:cross','s:red'],gearEq={h:'cross',s:'red'},gearOpen=false,gtab='h',gpick={h:'cross',s:'red'},SK=SKINS.red,HM=HELMS.cross;
-try{const x=JSON.parse(localStorage.getItem('pit_gear'));if(x&&x.own&&x.eq){gearOwn=x.own;gearEq=x.eq}}catch(e){}
-if(!HELMS[gearEq.h])gearEq.h='cross';if(!SKINS[gearEq.s])gearEq.s='red';gpick={...gearEq};
-function useGear(h,k){HM=HELMS[h];SK=SKINS[k]}
+  gold:{n:'Золотой',pr:1500,st:'road',w:'#ffe27a',w2:'#b8871a',c:'#14161b',s:'#ffffff'},
+  city:{n:'Городской',pr:200,st:'half',w:'#f4f6fa',w2:'#c3c9d6',c:'#2a2f3a',s:'#ff7a0f'},
+  skate:{n:'Скейт',pr:300,st:'half',w:'#2a2e38',w2:'#0b0c10',c:'#ffd21a',s:'#ffd21a'},
+  velo:{n:'Вело',pr:350,st:'half',w:'#19d3ff',w2:'#0a8fb3',c:'#ffffff',s:'#ffffff'},
+  hard:{n:'Каска',pr:250,st:'half',w:'#ffd21a',w2:'#c79a00',c:'#14161b',s:'#ffffff'},
+  pink:{n:'Розовый',pr:400,st:'half',w:'#ff7fcf',w2:'#c4408f',c:'#ffffff',s:'#ffffff'}};
+const cl=(n,pr,c)=>({n,pr,c});
+const TEES={none:{n:'Из комплекта',pr:0},white:cl('Белая',150,'#f2f2f2'),black:cl('Чёрная',150,'#23262e'),red:cl('Красная',150,'#e0443a'),blue:cl('Синяя',150,'#2f6fdb'),yellow:cl('Жёлтая',200,'#ffd21a'),green:cl('Зелёная',200,'#22a94c')};
+const SHORTS={none:{n:'Штаны',pr:0},jeans:cl('Джинсовые',200,'#3b5f9c'),black:cl('Чёрные',200,'#1b1d24'),khaki:cl('Хаки',200,'#8c7b4f'),red:cl('Красные',250,'#c4251f'),white:cl('Белые',250,'#e9eef6')};
+const SNEAK={none:{n:'Ботинки',pr:0},white:cl('Белые',200,'#f2f2f2'),black:cl('Чёрные',200,'#1b1d24'),red:cl('Красные',250,'#e0443a'),neon:cl('Неон',350,'#d6ff3a'),gold:cl('Золотые',600,'#ffd45a')};
+const GT={h:HELMS,s:SKINS,t:TEES,b:SHORTS,f:SNEAK},GN={h:'Шлемы',s:'Скины',t:'Майки',b:'Шорты',f:'Кроссовки'};
+let gearOwn=['h:cross','s:red'],gearEq={h:'cross',s:'red',t:'none',b:'none',f:'none'},gearOpen=false,gtab='h',gpick={...gearEq},SK=SKINS.red,HM=HELMS.cross,TE=TEES.none,SH=SHORTS.none,SN=SNEAK.none;
+try{const x=JSON.parse(localStorage.getItem('pit_gear'));if(x&&x.own&&x.eq){gearOwn=x.own;gearEq={...gearEq,...x.eq}}}catch(e){}
+for(const k in GT)if(!GT[k][gearEq[k]])gearEq[k]=k==='h'?'cross':k==='s'?'red':'none';gpick={...gearEq};
+function useGear(o){HM=HELMS[o.h];SK=SKINS[o.s];TE=TEES[o.t];SH=SHORTS[o.b];SN=SNEAK[o.f]}
 function saveGear(){try{localStorage.setItem('pit_gear',JSON.stringify({own:gearOwn,eq:gearEq}))}catch(e){}}
-function gOwned(t,id){return tester||gearOwn.includes(t+':'+id)}
-useGear(gearEq.h,gearEq.s);
+function gOwned(t,id){return tester||GT[t][id].pr===0||gearOwn.includes(t+':'+id)}
+useGear(gearEq);
 function gearPreview(){const c=$('gpv'),w=c.clientWidth,h=c.clientHeight;if(!w)return;const d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;
-  const sv=[g,st,V,R,RF,WB,POSE,tiltG];g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);V=VEH[vid];R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;st=mkSt(false,POSE);useGear(gpick.h,gpick.s);
+  const sv=[g,st,V,R,RF,WB,POSE,tiltG];g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);V=VEH[vid];R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;st=mkSt(false,POSE);useGear(gpick);
   const Z=Math.min(w/2.4,h/2.2);g.translate(w/2-WB*LEN*Z/2,h-12);g.scale(Z,-Z);g.translate(0,R);
-  try{bike(true)}finally{[g,st,V,R,RF,WB,POSE,tiltG]=sv;useGear(gearEq.h,gearEq.s)}}
-function gearUI(){const T=gtab==='h'?HELMS:SKINS,id=gpick[gtab],it=T[id],own=gOwned(gtab,id),eq=gearEq[gtab]===id,can=money>=it.pr;
+  try{bike(true)}finally{[g,st,V,R,RF,WB,POSE,tiltG]=sv;useGear(gearEq)}}
+function gearUI(){const T=GT[gtab],id=gpick[gtab],it=T[id],own=gOwned(gtab,id),eq=gearEq[gtab]===id,can=money>=it.pr;
   $('gbal').textContent='💰 $'+Math.floor(money);
-  $('gtabs').innerHTML=[['h','Шлемы'],['s','Скины']].map(([k,n])=>`<button class="chip${k===gtab?' cur':''}" data-gt="${k}">${n}</button>`).join('');
-  $('glist').innerHTML=Object.keys(T).map(k=>{const q=T[k],col=gtab==='h'?q.w:q.j1;return `<button class="gi${k===id?' cur':''}" data-gi="${k}"><i style="background:${col}"></i>${q.n}<br><small>${gOwned(gtab,k)?'есть':'$'+q.pr}</small></button>`}).join('');
+  $('gtabs').innerHTML=Object.keys(GN).map(k=>[k,GN[k]]).map(([k,n])=>`<button class="chip${k===gtab?' cur':''}" data-gt="${k}">${n}</button>`).join('');
+  $('glist').innerHTML=Object.keys(T).map(k=>{const q=T[k],col=gtab==='h'?q.w:gtab==='s'?q.j1:(q.c||'#555a66');return `<button class="gi${k===id?' cur':''}" data-gi="${k}"><i style="background:${col}"></i>${q.n}<br><small>${gOwned(gtab,k)?'есть':'$'+q.pr}</small></button>`}).join('');
   const b=$('gbtn');b.textContent=eq?'Надето':own?'Надеть':can?'Купить за $'+it.pr:'Нужно $'+it.pr;b.disabled=eq||(!own&&!can);gearPreview()}
 function openGear(){gearOpen=true;shopOpen=true;setG(false);setB(false);gpick={...gearEq};gearUI();$('gear').hidden=false;gearUI()}
 function closeGear(){gearOpen=false;$('gear').hidden=true;pause()}
 $('gearb').addEventListener('click',e=>{e.currentTarget.blur();openGear()});$('menuGear').addEventListener('click',openGear);$('gclose').addEventListener('click',closeGear);
 $('gtabs').addEventListener('click',e=>{const b=e.target.closest('[data-gt]');if(b){gtab=b.dataset.gt;gearUI()}});
 $('glist').addEventListener('click',e=>{const b=e.target.closest('[data-gi]');if(b){gpick[gtab]=b.dataset.gi;gearUI()}});
-$('gbtn').addEventListener('click',()=>{const T=gtab==='h'?HELMS:SKINS,id=gpick[gtab];if(!gOwned(gtab,id)){if(money<T[id].pr)return;money-=T[id].pr;gearOwn.push(gtab+':'+id);saveMoney()}gearEq[gtab]=id;useGear(gearEq.h,gearEq.s);saveGear();gearUI()});
+$('gbtn').addEventListener('click',()=>{const T=GT[gtab],id=gpick[gtab];if(!gOwned(gtab,id)){if(money<T[id].pr)return;money-=T[id].pr;gearOwn.push(gtab+':'+id);saveMoney()}gearEq[gtab]=id;useGear(gearEq);saveGear();gearUI()});
 addEventListener('resize',()=>{if(gearOpen)gearPreview()});
 /* ===== лес: трамплины и неровная дорога (единицы — метры байка) ===== */
 const PER=64;
