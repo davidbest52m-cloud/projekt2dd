@@ -137,7 +137,7 @@ button:focus-visible{outline:3px solid #fff}
   <button id="shopb">🛒 Магазин</button>
   <button id="setb">⚙ Настройки</button><button id="profb">👤 Профиль</button>
   <div class="tricks">
-    <button data-t="one">Ванхенд</button><button data-t="stand">Стоя</button><button data-t="flam">Фламинго</button><button data-t="cross">Кросфут</button><button data-t="knick">Кникнок</button><button data-t="noh">No Hand</button><button data-t="swap">Поменять</button><button data-t="hand">Хендраг</button><button data-t="dhand">2 хендрага</button><button data-t="saddle">Седло</button>
+    <button data-t="one">Ванхенд</button><button data-t="stand">Стоя</button><button data-t="flam">Фламинго</button><button data-t="cross">Кросфут</button><button data-t="knick">Кникнок</button><button data-t="noh">No Hand</button><button data-t="swap">Поменять</button><button data-t="hand">Хендраг</button><button data-t="dhand">2 хендрага</button><button data-t="saddle">Седло</button><button data-t="seatbar">Нога на руле</button>
     <button id="style" hidden>Стиль<small></small></button>
   </div>
   <div class="pad">
@@ -270,7 +270,7 @@ function update(dt){
     if(st.crash>2.2&&!st.shown){st.shown=1;$('over').hidden=false;$('res').textContent='Ты проехал на заднем колесе '+Math.round(st.dist)+' м. Рекорд: '+Math.round(best)+' м.'}
   }else{
     const P=SOFT[soft],gas=inp.gas&&!inp.brake;
-    if(gas&&!st.th&&st.wm&&st.a<.3){st.pull=0;st.sfV+=1.25}       /* наклон вперёд, вилка проседает */
+    if(gas&&!st.th&&st.wm&&st.a<.08){st.pull=0;st.sfV+=1.25}       /* наклон вперёд, вилка проседает */
     const was=st.pull;st.pull+=dt;
     if(was<.15&&st.pull>=.15&&gas){st.w+=(P.kick+.35)*V.kick;st.srV+=.75;st.sfV-=.9;st.shake=.35;dust(-.1,0,16,'#b59a77')}   /* рывок назад */
     const yank=st.pull<.15?-Math.sin(st.pull/.15*1.571):st.pull<.55?Math.cos((st.pull-.15)/.4*3.1416)*-1:0;
@@ -297,12 +297,11 @@ function update(dt){
     if(st.th>.3&&st.v>2&&Math.random()<.25)dust(0,0,1,'#8d8478');
     if(!V.ev&&Math.random()<.05+st.th*.3)st.parts.push({x:-.15,y:.5*Math.cos(st.a)+st.a*.1,vx:-.6,vy:.25,l:.6,c:'rgba(200,200,210,.35)'});
   }
-  terrainStep(dt);
+  terrainStep(dt);easeFs(st,dt);
   st.stk+=((vid==='g2'&&st.trick!=='stand'&&st.trick!=='flam'?1:0)-st.stk)*Math.min(1,dt*7);
   st.lg+=Math.sign(st.leg-st.lg)*Math.min(Math.abs(st.leg-st.lg),dt/.45);
   st.clock+=dt;if(st.ring){st.ring+=dt;if(st.ring>.45)st.ring=0}st.flash=Math.max(0,st.flash-dt*2.5);
   if(st.hop<CROUCH&&st.hop+dt>=CROUCH&&!st.crash)takeoff();
-  if(st.hop<HOP+.05&&!st.crash&&Math.floor((st.hop+dt)*22)!==Math.floor(st.hop*22))st.ghost.push({p:pose().slice(),l:.22});
   for(const q of st.ghost)q.l-=dt;st.ghost=st.ghost.filter(q=>q.l>0);
   st.hop+=dt;if(!st.landed&&st.hop>=HOP&&!st.crash){st.landed=true;land()}
   /* подвеска: газ приседает назад, тормоз клюёт вперёд, на заднем колесе вся нагрузка сзади */
@@ -359,6 +358,7 @@ const POSE_K={
   knick:[.38,1.15,.65,1.54, .79,1.08, .79,1.09,-.33,.92, .57,.42]};
 /* No Hand: 0 руки вниз, 1 руки сложены перед грудью, 2 руки за головой */
 POSE_K.hand=[.33,.84, .53,1.14, .6,.7, .79,1.09, .53,.40, .58,.42];
+POSE_K.seatbar=[.34,1.52, .57,1.94, .92,1.86, .22,1.84, .84,1.14, .22,.95];   /* одна нога на седле, другая на руле */
 POSE_K.flam1=[.19,1.71,.60,1.54,.80,1.085,.80,1.09,.12,.93,-.47,1.66];   /* фламинго: ноги наоборот */
 POSE_K.dhand=[.33,.84, .53,1.14, .56,.64, .38,.66, .53,.40, .58,.42];       /* обе руки скребут по земле */
 POSE_K.saddle=[.34,.92, .58,1.30, .79,1.08, .79,1.09, .86,.36, .66,.40];  /* сидит как на стуле: обе ноги свисают вместе */
@@ -380,10 +380,10 @@ const POSE_S={      /* самокат: задняя нога на площадк
 let POSE=POSE_K;
 const POSES={kayo:POSE_K,sur:POSE_K,g2:POSE_S};
 const poseKey=()=>st.trick==='noh'?'noh'+st.style:(st.trick==='flam'&&st.style&&vid!=='g2')?'flam1':(vid==='g2'&&st.trick==='stand'&&st.style?'stand1':st.trick);
-const TRICKS={dhand:'2 ХЕНДРАГА',saddle:'СЕДЛО',noh:'NO HAND',one:'ВАНХЕНД',stand:'СТОЯ',flam:'ФЛАМИНГО',cross:'КРОСФУТ',knick:'КНИКНОК'};
+const TRICKS={seatbar:'НОГА НА РУЛЕ',dhand:'2 ХЕНДРАГА',saddle:'СЕДЛО',noh:'NO HAND',one:'ВАНХЕНД',stand:'СТОЯ',flam:'ФЛАМИНГО',cross:'КРОСФУТ',knick:'КНИКНОК'};
 const HOP=.6,CROUCH=.13;
 function pose(){
-  const t=st.hop,to=POSE[poseKey()],u=Math.max(0,Math.min(1,st.soft?(t-CROUCH)/.28:(t-CROUCH)/(HOP-CROUCH))),
+  const t=st.hop,to=POSE[poseKey()],u=Math.max(0,Math.min(1,st.soft?(t-CROUCH)/(st.dur||.28):(t-CROUCH)/(HOP-CROUCH))),
     e=u*u*(3-2*u),p=to.map((v,i)=>st.from[i]+(v-st.from[i])*e),
     crouch=!st.soft&&t<HOP?Math.sin(Math.min(1,t/(CROUCH*2))*Math.PI)*.11:0,
     air=st.soft?0:Math.sin(u*Math.PI)*(st.trick==='flam'?.22:.16),
@@ -425,16 +425,17 @@ function nextStyle(){
   if(st.crash||shopOpen)return;
   if(st.trick==='noh'){st.from=pose().slice();st.prev='noh';st.style=(st.style+1)%3}
   else if(vid==='g2'&&st.trick==='stand'){st.from=pose().slice();st.prev='stand';st.style=st.style?0:1}
-  else if(vid!=='g2'&&st.trick==='flam'){st.from=pose().slice();st.prev='flam';st.style=st.style?0:1}   /* присед: ноги меняются местами */
+  else if(vid!=='g2'&&st.trick==='flam'){st.from=pose().slice();st.prev='flam';st.style=st.style?0:1;st.dur=.5}   /* присед: ноги меняются местами */
   else return;
-  st.soft=true;st.hop=CROUCH;st.landed=true;st.srV+=.45;trickUI();
+  if(st.trick!=='flam')st.dur=0;
+  st.soft=true;st.hop=CROUCH;st.landed=true;st.srV+=st.dur?.12:.45;trickUI();
 }
 function trickUI(){const b2=$('style'),sq=vid==='g2'&&st.trick==='stand'||vid!=='g2'&&st.trick==='flam';b2.hidden=!(st.trick==='noh'||sq);b2.firstChild.textContent=sq?'Поменять':'Стиль';b2.querySelector('small').textContent=sq?'ногу':STYLES[st.style];for(const b of document.querySelectorAll('[data-t]'))b.classList.toggle('active',b.dataset.t===st.trick)}
 function takeoff(){st.srV-=1.1;st.sfV-=(st.a<.15?.8:0);dust(0,0,5,'#b59a77')}
 function land(){
   st.ring=.001;st.flash=1;
   for(let i=0;i<14;i++)st.parts.push({x:.45,y:.04,vx:(Math.random()-.5)*5,vy:.5+Math.random()*1.6,l:.35,c:'#ffd45a'});
-  const hard={dhand:.9,saddle:.8,flam:1.8,stand:1.25,cross:1.35,knick:1.35,one:.6,sit:1.15,noh:.7,hand:.9}[st.trick];
+  const hard={seatbar:1.3,dhand:.9,saddle:.8,flam:1.8,stand:1.25,cross:1.35,knick:1.35,one:.6,sit:1.15,noh:.7,hand:.9}[st.trick];
   st.srV+=1.25*hard;st.sfV+=(st.a<.15?.95*hard:0);st.shake=Math.max(st.shake,.3*hard);
   if(st.a>.15)st.w-=.12*hard;else dust(WB*LEN,0,5,'#b59a77');
   dust(0,0,Math.round(9*hard),'#b59a77');
@@ -443,12 +444,15 @@ function land(){
 /* фламинго на заднем колесе: тело остаётся над байком, руки на руле.
    Точки заданы относительно стопы на сиденье в «мировых» осях: таз, плечи, отведённая нога */
 const FW=[[0,-.25,.72],[2,.05,1.02],[8,-.9,.86]];
+function easeFs(s,dt){s.kl=(s.kl===undefined?Math.min(1,s.a/BAL):s.kl)+(Math.min(1,Math.max(0,s.a)/BAL)-(s.kl===undefined?Math.min(1,s.a/BAL):s.kl))*Math.min(1,dt*5);
+  const tg=s.fs===1?1:0,b=s.fsb||0;s.fsb=b+Math.sign(tg-b)*Math.min(Math.abs(tg-b),dt/.5)}
 function upright(p){
   if(st.trick==='flam')st.fs=st.style;
   const u=Math.min(1,st.hop/HOP),w=st.trick==='flam'?u:st.from[11]>.7?1-u:0,k=w*Math.min(1,st.a/BAL);
   if(!k||st.crash||vid==='g2')return[p,0];
-  const c=Math.cos(st.a),n=Math.sin(st.a),q=p.slice(),sw=st.fs===1,an=sw?8:10;
-  for(const[i0,x,y]of FW){const i=i0===8&&sw?10:i0;q[i]+=(q[an]+x*c+y*n-q[i])*k;q[i+1]+=(q[an+1]-x*n+y*c-q[i+1])*k}
+  const c=Math.cos(st.a),n=Math.sin(st.a),b=st.fsb||0,
+    mixq=sw=>{const q=p.slice(),an=sw?8:10;for(const[i0,x,y]of FW){const i=i0===8&&sw?10:i0;q[i]+=(q[an]+x*c+y*n-q[i])*k;q[i+1]+=(q[an+1]-x*n+y*c-q[i+1])*k}return q},
+    q=b<=0?mixq(false):b>=1?mixq(true):(()=>{const a0=mixq(false),a1=mixq(true);return a0.map((v,i)=>v+(a1[i]-v)*b)})();      /* ноги меняются плавно */
   return[q,-st.a*k*.8];
 }
 /* нога на фламинго: на двух колёсах широко машет почти до сиденья,
@@ -458,8 +462,9 @@ function flamLeg(p){
   const m=Math.min(1,st.hop/HOP),k=Math.min(1,st.a/.3),
     wave=.42+Math.sin(st.clock*5.5)*.78,
     byAngle=-.2+2.5*Math.max(0,Math.min(1,(st.a-.5)/.85)),
-    an=(wave*(1-k)+byAngle*k)*m,fi=st.style?10:8,x=p[fi]-p[0],y=p[fi+1]-p[1],c=Math.cos(an),n=Math.sin(an);
-  p[fi]=p[0]+x*c-y*n;p[fi+1]=p[1]+x*n+y*c;return p;
+    an0=(wave*(1-k)+byAngle*k)*m,b=st.fsb||0;
+  for(const[fi,wt]of[[8,1-b],[10,b]]){if(!wt)continue;const an=an0*wt,x=p[fi]-p[0],y=p[fi+1]-p[1],c=Math.cos(an),n=Math.sin(an);p[fi]=p[0]+x*c-y*n;p[fi+1]=p[1]+x*n+y*c}
+  return p;
 }
 function ghosts(){
   for(const q of st.ghost){const p=q.p;g.globalAlpha=q.l;
@@ -495,10 +500,10 @@ function halfHelm(hx,hy){
 }
 function rider(part){
   const J1=TE.c||SK.j1,J2=TE.c?mix(TE.c,'#000000',.2):SK.j2;
-  const k=Math.min(1,st.a/BAL),sq=(st.sr+st.sf)*.55,[p0,up0]=upright(pose()),p=flamLeg(p0),lk=st.trick==='flam'||st.from[1]>1.5?0:k*(1-st.stk),up=vid==='g2'&&!st.crash?-(st.a+tiltG):up0,
+  const k=st.kl===undefined?Math.min(1,st.a/BAL):st.kl,sq=(st.sr+st.sf)*.55,[p0,up0]=upright(pose()),p=flamLeg(p0),lk=st.trick==='flam'||st.from[1]>1.5?0:k*(1-st.stk),up=vid==='g2'&&!st.crash?-(st.a+tiltG):up0,
     f=Math.max(0,-st.lean),r=Math.max(0,st.lean),
     hip=[p[0]-.11*lk+.05*f-.08*r,p[1]-sq+.02*f],sh=[p[2]-.23*lk+.13*f-.2*r,p[3]-sq*1.3-.08*f+.01*r],
-    noh=st.trick==='noh',free=st.trick==='one',hand=[p[4]-(free?.1*k:0),p[5]],loose=free||noh,bend=noh&&st.style===2?1:-1,handF=[p[6],p[7]],foot=[p[8],p[9]],footF=[p[10],p[11]];
+    noh=st.trick==='noh',free=st.trick==='one',hand=[p[4]-(free?.1*k:0),p[5]],loose=free||noh||st.trick==='seatbar',bend=noh&&st.style===2?1:-1,handF=[p[6],p[7]],foot=[p[8],p[9]],footF=[p[10],p[11]];
   if(noh){const ox=sh[0]-p[2],oy=sh[1]-p[3];for(const h of[hand,handF]){h[0]+=ox;h[1]+=oy}}  /* руки едут вместе с корпусом */
   else if(!(st.prev==='noh'&&st.hop<HOP)){const bar=handF,dx=sh[0]-bar[0],dy=sh[1]-bar[1],d=Math.hypot(dx,dy),max=.5;
     if(d>max){const m=(d-max)/d;sh[0]-=dx*m;sh[1]-=dy*m;hip[0]-=dx*m*.6;hip[1]-=dy*m*.6}}
@@ -900,7 +905,7 @@ const VEH={
   bel:{pr:16000,n:'Belluga 004',d:'электромотоцикл White Siberia, 9000 Вт',ic:'🐋',R:.29,RF:.29,WB:1.15,susp:1,ev:1,acc:10,vmax:34,lift:1.25,kick:1.2,ac:'#c58bff',wht:'#e9eef6',pl:['#1a1226','#6a2fc4','#b98bff'],lab:'BELLUGA',tag:'004',eng:'9000W',fork:'#8a4de0'},
   g2:{pr:4000,n:'Электросамокат G2',d:'городской электросамокат',ic:'🛴',R:.16,RF:.16,WB:1.04,acc:3.6,vmax:12,lift:.85,kick:.8,susp:.3,ev:1}
 };
-const TL_PIT={one:'Ванхенд',stand:'На седле',flam:'Фламинго',cross:'Кросфут',knick:'Кникнок',noh:'No Hand',hand:'Хендраг',dhand:'2 хендрага',saddle:'Седло'},TL_SC={one:'Ванхенд',stand:'Присед',flam:'Фламинго',noh:'No Hand',swap:'Поменять',hand:'Хендраг'};
+const TL_PIT={one:'Ванхенд',stand:'На седле',flam:'Фламинго',cross:'Кросфут',knick:'Кникнок',noh:'No Hand',hand:'Хендраг',dhand:'2 хендрага',saddle:'Седло',seatbar:'Нога на руле'},TL_SC={one:'Ванхенд',stand:'Присед',flam:'Фламинго',noh:'No Hand',swap:'Поменять',hand:'Хендраг'};
 function setVeh(id){if(!VEH[id])id='old';vid=id;V=VEH[id];
   document.querySelectorAll('[data-t]').forEach(b=>{const t=b.dataset.t,L=(id==='g2'?TL_SC:TL_PIT)[t];b.textContent=L||'';b.hidden=!L});
   const tk=document.querySelector('.tricks');if(tk)tk.classList.toggle('six',id==='g2');R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[id]||POSE_K;try{localStorage.setItem('pit_veh',id)}catch(e){}}
@@ -1073,8 +1078,8 @@ function stepRemote(e,dt){
   if(Math.abs(px-s.x)>25||(s.crash&&!T.cr))s.x=px;else s.x+=(px-s.x)*k;      /* предсказание между снимками + сглаживание */
   for(const[a,b]of[['v','v'],['a','a'],['sr','sr'],['sf','sf'],['lean','ln'],['grip','gp'],['fly','fl']])s[a]+=(T[b]-s[a])*k;
   s.th=T.th;s.br=T.br;s.wm=!!T.wm;s.leg=T.lg;s.crash=T.cr?1:0;
-  if(tr!==s.trick||sy!==s.style){const soft=tr===s.trick;asEntity(e,()=>{s.from=pose().slice()});s.prev=s.trick;s.trick=tr;s.style=sy;s.soft=soft;s.hop=soft?CROUCH:0;s.landed=true}
-  s.hop+=dt;s.clock+=dt;s.wheel+=s.v*dt/VEH[e.vid].R;
+  if(tr!==s.trick||sy!==s.style){const soft=tr===s.trick;asEntity(e,()=>{s.from=pose().slice()});s.prev=s.trick;s.trick=tr;s.style=sy;s.soft=soft;s.dur=soft&&tr==='flam'?.5:0;s.hop=soft?CROUCH:0;s.landed=true}
+  easeFs(s,dt);s.hop+=dt;s.clock+=dt;s.wheel+=s.v*dt/VEH[e.vid].R;
   s.stk+=((e.vid==='g2'&&s.trick!=='stand'&&s.trick!=='flam'?1:0)-s.stk)*Math.min(1,dt*7);
   s.lg+=Math.sign(s.leg-s.lg)*Math.min(Math.abs(s.leg-s.lg),dt/.45)}
 function stepRemotes(dt){for(const e of remotes.values()){if(e.bad)continue;try{stepRemote(e,dt)}catch(err){e.bad=true}}}   /* ошибка у одного соперника не должна останавливать игру */
