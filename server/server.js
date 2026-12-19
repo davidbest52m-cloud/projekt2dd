@@ -1,7 +1,7 @@
 'use strict';
 /* Сервер «Питбайк вилли»: Node.js + Socket.IO.
-   Синхронизация совпадает с проект1_с_перелистыванием.html.
-   Клиент отправляет состояние 20 раз/с, сервер рассылает снимок комнаты каждые 50 мс. */
+Синхронизация совпадает с проект1_с_перелистыванием.html.
+Клиент отправляет состояние 20 раз/с, сервер рассылает снимок комнаты каждые 50 мс. */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -20,15 +20,16 @@ const TRUST_PROXY = process.env.TRUST_PROXY ? process.env.TRUST_PROXY === '1' : 
 const GAME_FILE = path.resolve(__dirname, process.env.GAME_FILE || 'Game/index.html');
 
 const MAPS = new Set(['city', 'forest', 'desert', 'snow']);
-const VEHICLES = new Set(['old', 'kayo', 'sur', 'thor', 'rex', 'volt', 'g2', 'w01', 'w02', 'w04', 'bel']);
+const VEHICLES = new Set(['old', 'kayo', 'sur', 'thor', 'rex', 'volt', 'g2', 'w01', 'w02', 'w04', 'bel', 'kf1']);
 const PIT_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'cross', 'knick', 'noh', 'hand', 'dhand', 'saddle', 'seatbar']);
-const SCOOTER_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'noh', 'hand']);
+const SCOOTER_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'noh', 'hand', 'dhand']);
+const SCOOTERS = new Set(['g2', 'kf1']);   /* электросамокаты: G2 и Kugoo F1 Pro */
 const GEAR_IDS = [
-  new Set(['cross', 'blue', 'road', 'retro', 'neon', 'gold', 'city', 'skate', 'velo', 'hard', 'pink']),
-  new Set(['red', 'blue', 'green', 'black', 'white', 'neon', 'gold']),
-  new Set(['none', 'white', 'black', 'red', 'blue', 'yellow', 'green']),
-  new Set(['none', 'jeans', 'black', 'khaki', 'red', 'white']),
-  new Set(['none', 'white', 'black', 'red', 'neon', 'gold'])
+new Set(['cross', 'blue', 'road', 'retro', 'neon', 'gold', 'city', 'skate', 'velo', 'hard', 'pink']),
+new Set(['red', 'blue', 'green', 'black', 'white', 'neon', 'gold']),
+new Set(['none', 'white', 'black', 'red', 'blue', 'yellow', 'green']),
+new Set(['none', 'jeans', 'black', 'khaki', 'red', 'white']),
+new Set(['none', 'white', 'black', 'red', 'neon', 'gold'])
 ];
 const GEAR_DEF = ['cross', 'red', 'none', 'none', 'none'];
 const cleanGear = g => GEAR_DEF.map((d, i) => Array.isArray(g) && typeof g[i] === 'string' && GEAR_IDS[i].has(g[i]) ? g[i] : d);
@@ -39,21 +40,21 @@ const CODE_LEN = 5;
 const rooms = new Map();
 
 const server = http.createServer((req, res) => {
-  const url = (req.url || '/').split('?')[0];
-  if (url === '/health') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ ok: true, rooms: rooms.size, players: [...rooms.values()].reduce((n, r) => n + r.players.size, 0) }));
-  }
-  if (url === '/favicon.ico') { res.writeHead(204); return res.end(); }
-  if (url === '/' || url === '/index.html') {
-    fs.readFile(GAME_FILE, (err, data) => {
-      if (err) { res.writeHead(404); return res.end('Game file not found: ' + GAME_FILE); }
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
-      res.end(data);
-    });
-    return;
-  }
-  res.writeHead(404); res.end('Not found');
+const url = (req.url || '/').split('?')[0];
+if (url === '/health') {
+res.writeHead(200, { 'Content-Type': 'application/json' });
+return res.end(JSON.stringify({ ok: true, rooms: rooms.size, players: [...rooms.values()].reduce((n, r) => n + r.players.size, 0) }));
+}
+if (url === '/favicon.ico') { res.writeHead(204); return res.end(); }
+if (url === '/' || url === '/index.html') {
+fs.readFile(GAME_FILE, (err, data) => {
+if (err) { res.writeHead(404); return res.end('Game file not found: ' + GAME_FILE); }
+res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+res.end(data);
+});
+return;
+}
+res.writeHead(404); res.end('Not found');
 });
 
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 1e4 });
@@ -61,304 +62,310 @@ const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) ? Math.mi
 const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 function clientIp(socket) {
-  const h = socket.handshake;
-  if (TRUST_PROXY && h.headers['x-forwarded-for']) {
-    const p = String(h.headers['x-forwarded-for']).split(',');
-    return p[p.length - 1].trim();
-  }
-  return h.address;
+const h = socket.handshake;
+if (TRUST_PROXY && h.headers['x-forwarded-for']) {
+const p = String(h.headers['x-forwarded-for']).split(',');
+return p[p.length - 1].trim();
+}
+return h.address;
 }
 
 const connsByIp = new Map();
 const failsByIp = new Map();
 
 const joinBlocked = ip => {
-  const f = failsByIp.get(ip);
-  if (!f) return false;
-  if (Date.now() - f.t > JOIN_FAIL_WINDOW_MS) {
-    failsByIp.delete(ip);
-    return false;
-  }
-  return f.n >= JOIN_FAIL_LIMIT;
+const f = failsByIp.get(ip);
+if (!f) return false;
+if (Date.now() - f.t > JOIN_FAIL_WINDOW_MS) {
+failsByIp.delete(ip);
+return false;
+}
+return f.n >= JOIN_FAIL_LIMIT;
 };
 
 const noteJoinFail = ip => {
-  const f = failsByIp.get(ip);
-  if (!f || Date.now() - f.t > JOIN_FAIL_WINDOW_MS) {
-    failsByIp.set(ip, { n: 1, t: Date.now() });
-  } else {
-    f.n++;
-  }
+const f = failsByIp.get(ip);
+if (!f || Date.now() - f.t > JOIN_FAIL_WINDOW_MS) {
+failsByIp.set(ip, { n: 1, t: Date.now() });
+} else {
+f.n++;
+}
 };
 
 setInterval(() => {
-  const now = Date.now();
-  for (const [ip, f] of failsByIp) {
-    if (now - f.t > JOIN_FAIL_WINDOW_MS) failsByIp.delete(ip);
-  }
+const now = Date.now();
+for (const [ip, f] of failsByIp) {
+if (now - f.t > JOIN_FAIL_WINDOW_MS) failsByIp.delete(ip);
+}
 }, 30000).unref();
 
 io.use((socket, next) =>
-  (connsByIp.get(clientIp(socket)) || 0) >= MAX_CONN_PER_IP
-    ? next(new Error('too_many_connections'))
-    : next()
+(connsByIp.get(clientIp(socket)) || 0) >= MAX_CONN_PER_IP
+? next(new Error('too_many_connections'))
+: next()
 );
 
 function genCode() {
-  for (;;) {
-    let c = '';
-    for (let i = 0; i < CODE_LEN; i++) c += CODE_ALPHABET[crypto.randomInt(CODE_ALPHABET.length)];
-    if (!rooms.has(c)) return c;
-  }
+for (;;) {
+let c = '';
+for (let i = 0; i < CODE_LEN; i++) c += CODE_ALPHABET[crypto.randomInt(CODE_ALPHABET.length)];
+if (!rooms.has(c)) return c;
+}
 }
 
 function validHello(h) {
-  if (!h || typeof h !== 'object' || typeof h.nick !== 'string' || !NICK_RE.test(h.nick)) return null;
-  return {
-    nick: h.nick,
-    vehicle: VEHICLES.has(h.vehicle) ? h.vehicle : 'old',
-    map: MAPS.has(h.map) ? h.map : 'city',
-    pid: typeof h.id === 'string' ? h.id.slice(0, 64) : ''
-  };
+if (!h || typeof h !== 'object' || typeof h.nick !== 'string' || !NICK_RE.test(h.nick)) return null;
+return {
+nick: h.nick,
+vehicle: VEHICLES.has(h.vehicle) ? h.vehicle : 'old',
+map: MAPS.has(h.map) ? h.map : 'city',
+pid: typeof h.id === 'string' ? h.id.slice(0, 64) : ''
+};
 }
 
 function roomInfo(room, evt) {
-  return {
-    code: room.code,
-    type: room.type,
-    map: room.map,
-    max: MAX_PLAYERS,
-    players: [...room.players.values()].map(p => ({
-      sid: p.sid,
-      nick: p.nick,
-      vehicle: p.vehicle
-    })),
-    evt: evt || null
-  };
+return {
+code: room.code,
+type: room.type,
+map: room.map,
+max: MAX_PLAYERS,
+players: [...room.players.values()].map(p => ({
+sid: p.sid,
+nick: p.nick,
+vehicle: p.vehicle
+})),
+evt: evt || null
+};
 }
 
 function uniqueNick(room, nick) {
-  const used = new Set([...room.players.values()].map(p => p.nick));
-  if (!used.has(nick)) return nick;
+const used = new Set([...room.players.values()].map(p => p.nick));
+if (!used.has(nick)) return nick;
 
-  for (let i = 2; i < 100; i++) {
-    const n = nick.slice(0, 16 - String(i).length - 1) + '_' + i;
-    if (!used.has(n)) return n;
-  }
-  return nick;
+for (let i = 2; i < 100; i++) {
+const n = nick.slice(0, 16 - String(i).length - 1) + '_' + i;
+if (!used.has(n)) return n;
+}
+return nick;
 }
 
 function leaveRoom(socket) {
-  const code = socket.data.room;
-  if (!code) return;
+const code = socket.data.room;
+if (!code) return;
 
-  socket.data.room = null;
-  socket.leave(code);
+socket.data.room = null;
+socket.leave(code);
 
-  const room = rooms.get(code);
-  if (!room) return;
+const room = rooms.get(code);
+if (!room) return;
 
-  const p = room.players.get(socket.id);
-  room.players.delete(socket.id);
+const p = room.players.get(socket.id);
+room.players.delete(socket.id);
 
-  if (room.players.size === 0) {
-    rooms.delete(code);
-    return;
-  }
+if (room.players.size === 0) {
+rooms.delete(code);
+return;
+}
 
-  io.to(code).emit('room:update', roomInfo(room, {
-    type: 'leave',
-    nick: p ? p.nick : ''
-  }));
+io.to(code).emit('room:update', roomInfo(room, {
+type: 'leave',
+nick: p ? p.nick : ''
+}));
 }
 
 function enterRoom(socket, room, hello) {
-  if (socket.data.room === room.code && room.players.has(socket.id)) {
-    return { ok: true, room: roomInfo(room) };
-  }
+if (socket.data.room === room.code && room.players.has(socket.id)) {
+return { ok: true, room: roomInfo(room) };
+}
 
-  if (room.players.size >= MAX_PLAYERS) return { ok: false, error: 'full' };
+if (room.players.size >= MAX_PLAYERS) return { ok: false, error: 'full' };
 
-  leaveRoom(socket);
+leaveRoom(socket);
 
-  const nick = uniqueNick(room, hello.nick);
+const nick = uniqueNick(room, hello.nick);
 
-  room.players.set(socket.id, {
-    sid: socket.id,
-    nick,
-    vehicle: hello.vehicle,
-    state: null,
-    last: 0
-  });
+room.players.set(socket.id, {
+sid: socket.id,
+nick,
+vehicle: hello.vehicle,
+state: null,
+last: 0
+});
 
-  socket.data.room = room.code;
-  socket.join(room.code);
+socket.data.room = room.code;
+socket.join(room.code);
 
-  const info = roomInfo(room, { type: 'join', nick });
-  socket.to(room.code).emit('room:update', info);
+const info = roomInfo(room, { type: 'join', nick });
+socket.to(room.code).emit('room:update', info);
 
-  return { ok: true, room: info };
+return { ok: true, room: info };
 }
 
 function newRoom(type, map) {
-  const room = {
-    code: genCode(),
-    type,
-    map,
-    players: new Map(),
-    dirty: false
-  };
-  rooms.set(room.code, room);
-  return room;
+const room = {
+code: genCode(),
+type,
+map,
+players: new Map(),
+dirty: false
+};
+rooms.set(room.code, room);
+return room;
 }
 
 io.on('connection', socket => {
-  socket.data.room = null;
+socket.data.room = null;
 
-  const ip = clientIp(socket);
-  connsByIp.set(ip, (connsByIp.get(ip) || 0) + 1);
+const ip = clientIp(socket);
+connsByIp.set(ip, (connsByIp.get(ip) || 0) + 1);
 
-  socket.on('room:public', (msg, ack) => {
-    if (typeof ack !== 'function') return;
+socket.on('room:public', (msg, ack) => {
+if (typeof ack !== 'function') return;
 
-    const hello = validHello(msg && msg.hello);
-    if (!hello) return ack({ ok: false, error: 'bad_nick' });
 
-    const cand = [...rooms.values()]
-      .filter(r => r.type === 'public' && r.players.size < MAX_PLAYERS)
-      .sort((a, b) =>
-        (b.map === hello.map) - (a.map === hello.map) ||
-        b.players.size - a.players.size
-      );
+const hello = validHello(msg && msg.hello);
+if (!hello) return ack({ ok: false, error: 'bad_nick' });
 
-    if (!cand[0] && rooms.size >= MAX_ROOMS) {
-      return ack({ ok: false, error: 'busy' });
-    }
+const cand = [...rooms.values()]
+  .filter(r => r.type === 'public' && r.players.size < MAX_PLAYERS)
+  .sort((a, b) =>
+    (b.map === hello.map) - (a.map === hello.map) ||
+    b.players.size - a.players.size
+  );
 
-    const room = cand[0] || newRoom('public', hello.map);
-    const r = enterRoom(socket, room, hello);
+if (!cand[0] && rooms.size >= MAX_ROOMS) {
+  return ack({ ok: false, error: 'busy' });
+}
 
-    if (!r.ok && !cand.length) rooms.delete(room.code);
-    ack(r);
-  });
+const room = cand[0] || newRoom('public', hello.map);
+const r = enterRoom(socket, room, hello);
 
-  socket.on('room:create', (msg, ack) => {
-    if (typeof ack !== 'function') return;
+if (!r.ok && !cand.length) rooms.delete(room.code);
+ack(r);
+});
 
-    const hello = validHello(msg && msg.hello);
-    if (!hello) return ack({ ok: false, error: 'bad_nick' });
+socket.on('room:create', (msg, ack) => {
+if (typeof ack !== 'function') return;
 
-    leaveRoom(socket);
 
-    if (rooms.size >= MAX_ROOMS) return ack({ ok: false, error: 'busy' });
+const hello = validHello(msg && msg.hello);
+if (!hello) return ack({ ok: false, error: 'bad_nick' });
 
-    ack(enterRoom(socket, newRoom('private', hello.map), hello));
-  });
+leaveRoom(socket);
 
-  socket.on('room:join', (msg, ack) => {
-    if (typeof ack !== 'function') return;
+if (rooms.size >= MAX_ROOMS) return ack({ ok: false, error: 'busy' });
 
-    const hello = validHello(msg && msg.hello);
-    if (!hello) return ack({ ok: false, error: 'bad_nick' });
+ack(enterRoom(socket, newRoom('private', hello.map), hello));
+});
 
-    if (joinBlocked(ip)) return ack({ ok: false, error: 'rate_limited' });
+socket.on('room:join', (msg, ack) => {
+if (typeof ack !== 'function') return;
 
-    const code = normCode(msg && msg.code);
 
-    if (code.length !== CODE_LEN) {
-      noteJoinFail(ip);
-      return ack({ ok: false, error: 'bad_code' });
-    }
+const hello = validHello(msg && msg.hello);
+if (!hello) return ack({ ok: false, error: 'bad_nick' });
 
-    const room = rooms.get(code);
+if (joinBlocked(ip)) return ack({ ok: false, error: 'rate_limited' });
 
-    if (!room || room.type !== 'private') {
-      noteJoinFail(ip);
-      return ack({ ok: false, error: 'not_found' });
-    }
+const code = normCode(msg && msg.code);
 
-    ack(enterRoom(socket, room, hello));
-  });
+if (code.length !== CODE_LEN) {
+  noteJoinFail(ip);
+  return ack({ ok: false, error: 'bad_code' });
+}
 
-  socket.on('room:leave', ack => {
-    leaveRoom(socket);
-    if (typeof ack === 'function') ack({ ok: true });
-  });
+const room = rooms.get(code);
 
-  socket.on('state', s => {
-    const room = rooms.get(socket.data.room);
-    const p = room && room.players.get(socket.id);
+if (!room || room.type !== 'private') {
+  noteJoinFail(ip);
+  return ack({ ok: false, error: 'not_found' });
+}
 
-    if (!p || !s || typeof s !== 'object') return;
+ack(enterRoom(socket, room, hello));
+});
 
-    const now = Date.now();
-    if (now - p.last < 25) return;
-    p.last = now;
+socket.on('room:leave', ack => {
+leaveRoom(socket);
+if (typeof ack === 'function') ack({ ok: true });
+});
 
-    const vh = VEHICLES.has(s.vh) ? s.vh : p.vehicle;
-    const allowedTricks = vh === 'g2' ? SCOOTER_TRICKS : PIT_TRICKS;
+socket.on('state', s => {
+const room = rooms.get(socket.data.room);
+const p = room && room.players.get(socket.id);
 
-    p.state = {
-      x: num(s.x, -1e7, 1e7),
-      v: num(s.v, -10, 80),
-      a: num(s.a, -0.5, 3.3),
-      sr: num(s.sr, -0.1, 0.3),
-      sf: num(s.sf, -0.1, 0.3),
-      ln: num(s.ln, -1.5, 1.5),
-      gp: num(s.gp, 0, 1),
-      fl: num(s.fl, 0, 10),
 
-      th: s.th ? 1 : 0,
-      br: s.br ? 1 : 0,
-      wm: s.wm ? 1 : 0,
-      lg: s.lg ? 1 : 0,
-      cr: s.cr ? 1 : 0,
+if (!p || !s || typeof s !== 'object') return;
 
-      // ВАЖНО: oh передаёт состояние дополнительной руки/ванхенда; раньше сервер его отбрасывал.
-      oh: s.oh ? 1 : 0,
+const now = Date.now();
+if (now - p.last < 25) return;
+p.last = now;
 
-      tr: allowedTricks.has(s.tr) ? s.tr : 'sit',
-      sy: [0, 1, 2].includes(s.sy) ? s.sy : 0,
-      vh,
-      d: s.d < 0 ? -1 : 1,
-      pc: cleanPaint(s.pc),
-      g: cleanGear(s.g)
-    };
+const vh = VEHICLES.has(s.vh) ? s.vh : p.vehicle;
+const allowedTricks = SCOOTERS.has(vh) ? SCOOTER_TRICKS : PIT_TRICKS;
 
-    room.dirty = true;
+p.state = {
+  x: num(s.x, -1e7, 1e7),
+  v: num(s.v, -10, 80),
+  a: num(s.a, -0.5, 3.3),
+  sr: num(s.sr, -0.1, 0.3),
+  sf: num(s.sf, -0.1, 0.3),
+  ln: num(s.ln, -1.5, 1.5),
+  gp: num(s.gp, 0, 1),
+  fl: num(s.fl, 0, 10),
 
-    if (vh !== p.vehicle) {
-      p.vehicle = vh;
-      io.to(room.code).emit('room:update', roomInfo(room));
-    }
-  });
+  th: s.th ? 1 : 0,
+  br: s.br ? 1 : 0,
+  wm: s.wm ? 1 : 0,
+  lg: s.lg ? 1 : 0,
+  cr: s.cr ? 1 : 0,
 
-  socket.on('disconnect', () => {
-    leaveRoom(socket);
+  // ВАЖНО: oh передаёт состояние дополнительной руки/ванхенда; раньше сервер его отбрасывал.
+  oh: s.oh ? 1 : 0,
 
-    const n = (connsByIp.get(ip) || 1) - 1;
-    if (n > 0) connsByIp.set(ip, n);
-    else connsByIp.delete(ip);
-  });
+  tr: allowedTricks.has(s.tr) ? s.tr : 'sit',
+  sy: [0, 1, 2].includes(s.sy) ? s.sy : 0,
+  vh,
+  d: s.d < 0 ? -1 : 1,
+  pc: cleanPaint(s.pc),
+  g: cleanGear(s.g)
+};
+
+room.dirty = true;
+
+if (vh !== p.vehicle) {
+  p.vehicle = vh;
+  io.to(room.code).emit('room:update', roomInfo(room));
+}
+});
+
+socket.on('disconnect', () => {
+leaveRoom(socket);
+
+
+const n = (connsByIp.get(ip) || 1) - 1;
+if (n > 0) connsByIp.set(ip, n);
+else connsByIp.delete(ip);
+});
 });
 
 setInterval(() => {
-  for (const room of rooms.values()) {
-    if (!room.dirty) continue;
+for (const room of rooms.values()) {
+if (!room.dirty) continue;
 
-    room.dirty = false;
 
-    const p = [];
-    for (const pl of room.players.values()) {
-      if (pl.state) p.push({ i: pl.sid, ...pl.state });
-    }
+room.dirty = false;
 
-    io.to(room.code).volatile.emit('snap', { p });
-  }
+const p = [];
+for (const pl of room.players.values()) {
+  if (pl.state) p.push({ i: pl.sid, ...pl.state });
+}
+
+io.to(room.code).volatile.emit('snap', { p });
+}
 }, TICK_MS);
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Питбайк вилли: сервер запущен на порту ${server.address().port}`);
+console.log(`Питбайк вилли: сервер запущен на порту ${server.address().port}`);
 });
 
 module.exports = { server, io, rooms, MAX_PLAYERS };
