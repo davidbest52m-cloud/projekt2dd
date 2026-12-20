@@ -632,9 +632,11 @@ function trick(name){
 function swapLeg(){if(st.crash||shopOpen)return;if((isSc(vid)&&st.trick==='stand')||(!isSc(vid)&&st.trick==='flam')){nextStyle();return}if(st.a<.12)return;if(!isSc(vid))return;st.leg=1-st.leg;st.srV+=.5;earn(3);prof.tricks++;audio()}
 function nextVariant(){
   if(st.crash||shopOpen)return;
-  const target={one:'noh',hand:'dhand',flam:'stand'}[st.trick];
+  const target={one:'noh',noh:'one',hand:'dhand',dhand:'hand',flam:'stand',stand:'flam'}[st.trick];      /* повторное нажатие возвращает прежний трюк */
   if(!target)return;
+  const was=st.trick,r0=st.srV,f0=st.sfV;
   trick(target);
+  if(st.trick!==was){st.soft=true;st.hop=CROUCH;st.landed=true;st.dur=0;st.srV=r0;st.sfV=f0}      /* без приседа и толчка подвески: поза просто плавно меняется */
 }
 function nextStyle(){
   if(st.crash||shopOpen)return;
