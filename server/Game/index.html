@@ -81,6 +81,8 @@ button:focus-visible{outline:3px solid #fff}
 @keyframes eq{from{height:4px}to{height:24px}}
 #gcv{position:static!important;display:block;width:100%;height:clamp(150px,30vh,260px)}
 #ginfo{background:rgba(20,25,38,.92);border-radius:14px;padding:10px 12px}#ginfo b{font-size:18px}#ginfo small{display:block;opacity:.75;font-size:12px}
+.sw input[type=color]{flex:none;width:30px;height:26px;padding:0;border:0;background:none;cursor:pointer}#gedit,#gback{width:100%;margin-top:8px}.tabs{display:flex;gap:6px;margin-top:10px}.tabs button{flex:1;margin:0;height:32px;font-size:12px;opacity:.6}.tabs button.cur{opacity:1;outline:2px solid #fff}
+.upg{margin-top:10px;text-align:left}.upg b{font-size:13px}.upg .ur{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:6px}.upg .ur span{width:96px}.upg .ur i{flex:1;display:flex;gap:3px}.upg .ur i u{flex:1;height:8px;border-radius:3px;background:#3a4152}.upg .ur i u.on{background:#ffd21a}.upg .ur button{height:30px;min-width:96px;padding:0 10px;font-size:12px;margin:0}
 .st{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:6px}.st span{width:78px;text-align:left}.st i{flex:1;height:8px;border-radius:4px;background:#3a4152;overflow:hidden}.st i u{display:block;height:100%;background:var(--wheelie)}.st em{width:70px;text-align:right;font-style:normal;font-weight:800}
 #gbuy{width:100%;height:46px;margin-top:10px;background:var(--gas)}
 #cards{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;touch-action:pan-x}
@@ -326,7 +328,7 @@ addEventListener('resize',resize);resize();
 const BAL=55*Math.PI/180, LEN=1.22;
 let R=.29, RF=.29, WB=1.15, V=null, vid='kayo', shopOpen=false;
 const isSc=id=>id==='g2'||id==='kf1';                       /* самокаты: у них общие трюки и позы */
-const NOPART=(id,k)=>(k==='fork'&&isSc(id))||(id==='kf1'&&k==='pl')||(id==='w02'&&k!=='ac');   /* что нельзя перекрашивать */
+const NOPART=(id,k)=>(k==='fork'&&isSc(id))||(id==='kf1'&&k==='pl')||(id==='w02'&&(k==='pl'||k==='fork'));   /* что нельзя перекрашивать */
 let st, best=0;
 try{best=+localStorage.getItem('pit_best')||0}catch(e){}
 function mkSt(wm,P){return {clock:0,ring:0,flash:0,ghost:[],th:0,br:0,shake:0,x:0,v:0,a:0,w:0,wheel:0,dist:0,wm:wm,crash:0,fly:0,trick:'sit',sl:0,scr:0,h:0,vy:0,air:0,at:0,pitch:0,gh:0,style:0,soft:false,prev:'sit',from:(P||POSE).sit.slice(),hop:9,landed:true,pull:9,lean:0,grip:0,sr:0,stk:0,leg:0,lg:0,srV:0,sf:0,sfV:0,bump:0,parts:[],shown:0,oh:false,ok:0,bp:0}}
@@ -504,7 +506,7 @@ function wheel(x,y,r){
   g.strokeStyle='#2a2e37';g.lineWidth=.028;g.beginPath();g.arc(0,0,R*.86,0,7);g.stroke();
   g.strokeStyle='rgba(255,255,255,.13)';g.lineWidth=.02;g.lineCap='round';g.beginPath();g.arc(0,0,R*.9,.7,2.3);g.stroke();
   for(let i=0;i<17;i++){const a=i/17*6.283-st.wheel;circ(Math.cos(a)*R*.935,Math.sin(a)*R*.935,.008,'#353a45')}
-  circ(0,0,R*.72,(V&&V.rim)||'#c9ced6');circ(0,0,R*.66,'#3a3f49');
+  circ(0,0,R*.72,(V&&(V.cr||V.rim))||'#c9ced6');circ(0,0,R*.66,'#3a3f49');
   for(let i=0;i<12;i++){const a=i/12*6.283-st.wheel;line([[0,0],[Math.cos(a)*R*.68,Math.sin(a)*R*.68]],'#cfd4dc',.008)}
   g.strokeStyle='#e8ebf0';g.lineWidth=.012;g.beginPath();g.arc(0,0,R*.69,.6,2.4);g.stroke();
   
@@ -518,12 +520,20 @@ function ik(a,b,l1,l2,dir){const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.min(Math.hypot
   an=Math.atan2(dy,dx)+dir*Math.acos((l1*l1+d*d-l2*l2)/(2*l1*d));return[a[0]+Math.cos(an)*l1,a[1]+Math.sin(an)*l1]}
 const OUT='#0b0d12';
 const shape=(pts,fill,w=.012)=>{poly(pts,fill);g.strokeStyle=OUT;g.lineWidth=w;g.lineJoin='round';g.stroke()};
-const limb=(pts,c,w)=>{line(pts,OUT,w+.024);line(pts,c,w)};
+/* конечности чуть квадратные: плоские торцы, прямоугольный профиль, углы слегка скруглены */
+function strip(P,col){const L=[],Rr=[],n=P.length;
+  const sn=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;return[-dy/d,dx/d]};
+  for(let i=0;i<n;i++){const n0=sn(P[Math.max(0,i-1)],P[i===0?Math.min(1,n-1):i]),n1=sn(P[i===n-1?Math.max(0,n-2):i],P[Math.min(n-1,i+1)]);
+    let nx=n0[0]+n1[0],ny=n0[1]+n1[1];const d=Math.hypot(nx,ny)||1;nx/=d;ny/=d;const h=P[i][2]/2/Math.max(.8,nx*n1[0]+ny*n1[1]);      /* острый излом колена/локтя */
+    L.push([P[i][0]+nx*h,P[i][1]+ny*h]);Rr.push([P[i][0]-nx*h,P[i][1]-ny*h])}
+  const q=L.concat(Rr.reverse());g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();
+  g.lineJoin='round';g.lineWidth=.03;g.strokeStyle=OUT;g.stroke();g.fillStyle=col;g.fill()}
+const limb=(pts,c,w)=>strip(pts.map(p=>[p[0],p[1],w]),c);
+const rsq=(x,y,r,c)=>{const k=r*.4;g.beginPath();g.moveTo(x-r+k,y-r);g.lineTo(x+r-k,y-r);g.quadraticCurveTo(x+r,y-r,x+r,y-r+k);g.lineTo(x+r,y+r-k);g.quadraticCurveTo(x+r,y+r,x+r-k,y+r);g.lineTo(x-r+k,y+r);g.quadraticCurveTo(x-r,y+r,x-r,y+r-k);g.lineTo(x-r,y-r+k);g.quadraticCurveTo(x-r,y-r,x-r+k,y-r);g.closePath();g.fillStyle=c;g.fill()};
 /* цельная конечность: одна плавная трубка через три точки (бедро-колено-стопа), ширина плавно меняется, без шарниров */
-function tube(pts,ws,col){const[a,m,b]=pts,c=[2*m[0]-(a[0]+b[0])/2,2*m[1]-(a[1]+b[1])/2],N=24,P=[];
+function tube(pts,ws,col){const[a,m,b]=pts,c=[2*m[0]-(a[0]+b[0])/2,2*m[1]-(a[1]+b[1])/2],N=8,P=[];
   for(let i=0;i<=N;i++){const t=i/N,u=1-t;P.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1],t<.5?ws[0]+(ws[1]-ws[0])*t*2:ws[1]+(ws[2]-ws[1])*(t-.5)*2])}
-  for(const q of P)circ(q[0],q[1],q[2]/2+.012,OUT);
-  for(const q of P)circ(q[0],q[1],q[2]/2,col)}
+  strip(P,col)}      /* мягкий изгиб колена, торцы плоские */
 function spring(a,b,r,turns,col){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,pts=[a];
   for(let i=1;i<turns*2;i++){const t=i/(turns*2),k=i%2?r:-r;pts.push([a[0]+dx*t+nx*k,a[1]+dy*t+ny*k])}
   pts.push(b);line([a,b],'#d5d9e0',.022);line(pts,OUT,.034);line(pts,col||'#ffc21a',.02)}
@@ -534,8 +544,8 @@ const POSE_K={
   one:  [.36,.93, .55,1.38, .37,.89, .79,1.09, .53,.40, .58,.42],
   stand:[.30,1.46, .60,1.60, .79,1.09, .79,1.10, .30,.95, .12,.95],      /* стоит на седле двумя ногами */
   flam: [.19,1.71,.60,1.54, .80,1.085,.80,1.09,-.47,1.66,.12,.93],
-  cross:[.33,1.07,.52,1.51, .79,1.08, .79,1.09,1.14,1.12,.56,.42],
-  knick:[.38,1.15,.65,1.54, .79,1.08, .79,1.09,-.33,.92, .57,.42]};
+  cross:[.34,.93,.53,1.41, .79,1.08, .79,1.09,1.10,1.08,.56,.42],      /* таз на сиденье, нога через руль */
+  knick:[.37,.93,.62,1.38, .79,1.08, .79,1.09,-.40,1.02, .57,.42]};      /* таз на сиденье, нога назад */
 /* No Hand: 0 руки вниз, 1 руки сложены перед грудью, 2 руки за головой */
 POSE_K.hand=[.33,.84, .53,1.14, .6,.7, .79,1.09, .53,.40, .58,.42];
 POSE_K.seatbar=[.34,1.52, .57,1.94, .92,1.86, .22,1.84, .84,1.14, .22,.95];   /* одна нога на седле, другая на руле */
@@ -580,16 +590,22 @@ const POSE_W={};{const G=[.888,1.184];
       if(k!=='seatbar'){p[1]-=dn;p[3]-=dn}}
     POSE_W[k]=p}}
 POSES.w01=POSE_W;
+/* седло / кникнок / кросфут: «Поменять» зеркалит трюк на другую ногу (ближняя и дальняя стопы меняются местами) */
+const SIDE_T=['saddle','knick','cross'],MIR=new WeakMap();
+const swapSide=()=>!!st.style&&!isSc(vid)&&SIDE_T.includes(st.trick)&&st.trick!=='saddle'&&!!POSE[st.trick];
+const saddleFar=()=>{if(isSc(vid)||st.trick!=='saddle')return false;const early=st.jmp&&st.hop<HOP*.45;return !!st.style!==!!early};      /* в прыжке стороны меняются в верхней точке */      /* седло на другой стороне: ноги свисают с дальней стороны, за байком */
+const mirFeet=p=>{let q=MIR.get(p);if(!q){q=p.slice();q[8]=p[10];q[9]=p[11];q[10]=p[8];q[11]=p[9];MIR.set(p,q)}return q};
 const poseKey=()=>st.trick==='noh'?'noh'+st.style:(st.trick==='flam'&&st.style&&!isSc(vid))?'flam1':(isSc(vid)&&st.trick==='stand'&&st.style?'stand1':st.trick);
 const TRICKS={seatbar:'НОГА НА РУЛЕ',dhand:'2 ХЕНДРАГА',saddle:'СЕДЛО',noh:'NO HAND',one:'ВАНХЕНД',stand:'СТОЯ',flam:'ФЛАМИНГО',cross:'КРОСФУТ',knick:'КНИКНОК'};
 const HOP=.6,CROUCH=.13;
 const rp=()=>R/((V&&V.ps)||1);   /* R в системе координат позы (у уменьшенного байка рисунок масштабируется) */
 function pose(){
-  const t=st.hop,to=POSE[poseKey()]||POSE.sit||POSE_K.sit,u=Math.max(0,Math.min(1,st.soft?(t-CROUCH)/(st.dur||.28):(t-CROUCH)/(HOP-CROUCH))),
+  const t=st.hop,to=(swapSide()?mirFeet(POSE[st.trick]):POSE[poseKey()])||POSE.sit||POSE_K.sit,u=Math.max(0,Math.min(1,st.soft?(t-CROUCH)/(st.dur||.28):(t-CROUCH)/(HOP-CROUCH))),
     e=u*u*(3-2*u),p=to.map((v,i)=>st.from[i]+(v-st.from[i])*e),
     crouch=!st.soft&&t<HOP?Math.sin(Math.min(1,t/(CROUCH*2))*Math.PI)*.11:0,
     air=st.soft?0:Math.sin(u*Math.PI)*(st.trick==='flam'?.22:.16),
     a=t-HOP, soak=!st.soft&&a>0&&a<.7?Math.exp(-a*6)*Math.sin(a*15)*(st.trick==='flam'?.2:.13):0;  /* колени гасят удар */
+  if(st.jmp&&st.trick==='saddle'&&!st.soft&&t<HOP){const j=Math.sin(u*Math.PI);p[9]+=.45*j;p[11]+=.45*j;p[8]-=.2*j;p[10]-=.2*j}      /* ноги подбирает в прыжке */
   p[1]+=air-crouch-soak;p[3]+=air-crouch*1.3-soak*1.25;p[2]+=crouch*.5+soak*.3;
   for(const i of[9,11])if(Math.abs(to[i-1]-st.from[i-1])+Math.abs(to[i]-st.from[i])>.2)p[i]+=air*1.5;
   /* живые движения, пока держит трюк */
@@ -623,13 +639,13 @@ function trick(name){
   if(name==='one'&&COMBO1.includes(cur)&&!isSc(vid)){      /* ванхенд поверх кникнока / кросфута / стоя / седла */
     st.oh=!st.oh;st.srV+=.3;if(st.oh&&st.a>.15){earn(5);prof.tricks++}audio();trickUI();return}
   const toOne=cur==='one'&&COMBO1.includes(name)&&!isSc(vid);   /* ехал ванхендом и добавил трюк: оба сразу */
-  st.from=pose().slice();st.prev=cur;st.trick=cur===name?'sit':name;st.oh=toOne&&st.trick===name;st.style=0;st.soft=false;st.hop=0;st.landed=false;
+  st.from=pose().slice();st.prev=cur;st.trick=cur===name?'sit':name;st.oh=toOne&&st.trick===name;st.jmp=0;st.style=0;st.soft=false;st.hop=0;st.landed=false;
   st.srV+=.55;st.sfV+=(st.a<.15?.35:0);                                  /* толчок: подвеска разгружается */
   if(st.trick!=='sit')prof.tricks++;
   if(st.a>.15)earn(5);
   audio();trickUI();
 }
-function swapLeg(){if(st.crash||shopOpen)return;if((isSc(vid)&&st.trick==='stand')||(!isSc(vid)&&st.trick==='flam')){nextStyle();return}if(st.a<.12)return;if(!isSc(vid))return;st.leg=1-st.leg;st.srV+=.5;earn(3);prof.tricks++;audio()}
+function swapLeg(){if(st.crash||shopOpen)return;if((isSc(vid)&&st.trick==='stand')||(!isSc(vid)&&(st.trick==='flam'||SIDE_T.includes(st.trick)))){nextStyle();return}if(st.a<.12)return;if(!isSc(vid))return;st.leg=1-st.leg;st.srV+=.5;earn(3);prof.tricks++;audio()}
 function nextVariant(){
   if(st.crash||shopOpen)return;
   const target={one:'noh',noh:'one',hand:'dhand',dhand:'hand',flam:'stand',stand:'flam'}[st.trick];      /* повторное нажатие возвращает прежний трюк */
@@ -642,7 +658,9 @@ function nextStyle(){
   if(st.crash||shopOpen)return;
   if(st.trick==='noh'){st.from=pose().slice();st.prev='noh';st.style=(st.style+1)%3}
   else if(isSc(vid)&&st.trick==='stand'){st.from=pose().slice();st.prev='stand';st.style=st.style?0:1}
-  else if(!isSc(vid)&&st.trick==='flam'){st.from=pose().slice();st.prev='flam';st.style=st.style?0:1;st.dur=.5}   /* присед: ноги меняются местами */
+  else if(!isSc(vid)&&st.trick==='flam'){st.from=pose().slice();st.prev='flam';st.style=st.style?0:1;st.dur=.22}   /* присед: ноги меняются местами */
+  else if(!isSc(vid)&&SIDE_T.includes(st.trick)){st.from=pose().slice();st.prev=st.trick;st.style=st.style?0:1;earn(3);prof.tricks++;
+    if(st.trick==='saddle'){st.soft=false;st.hop=0;st.landed=false;st.jmp=1;st.dur=0;st.srV+=.5;trickUI();return}}      /* седло: прыжок на другую сторону */   /* ноги меняются местами */
   else return;
   if(st.trick!=='flam')st.dur=0;
   st.soft=true;st.hop=CROUCH;st.landed=true;st.srV+=st.dur?.12:.45;trickUI();
@@ -661,7 +679,7 @@ function land(){
    Точки заданы относительно стопы на сиденье в «мировых» осях: таз, плечи, отведённая нога */
 const FW=[[0,-.25,.72],[2,.05,1.02],[8,-.9,.86]];
 function easeFs(s,dt){s.kl=(s.kl===undefined?Math.min(1,s.a/BAL):s.kl)+(Math.min(1,Math.max(0,s.a)/BAL)-(s.kl===undefined?Math.min(1,s.a/BAL):s.kl))*Math.min(1,dt*5);
-  const tg=s.fs===1?1:0,b=s.fsb||0;s.fsb=b+Math.sign(tg-b)*Math.min(Math.abs(tg-b),dt/.5)}
+  const tg=s.fs===1?1:0,b=s.fsb||0;s.fsb=b+Math.sign(tg-b)*Math.min(Math.abs(tg-b),dt/.22)}
 function upright(p){
   if(st.trick==='flam')st.fs=st.style;
   const u=Math.min(1,st.hop/HOP),w=st.trick==='flam'?u:st.from[11]>.7?1-u:0,k=w*Math.min(1,st.a/BAL);
@@ -697,7 +715,7 @@ function shoe(ft){
 function legDraw(hip,ft,knee,far){
   const bare=!!SH.c,w=far?.87:1;
   if(bare){tube([hip,knee,[ft[0],ft[1]+.07]],[.13*w,.105*w,.085*w],TONE);const m=[hip[0]+(knee[0]-hip[0])*.62,hip[1]+(knee[1]-hip[1])*.62];limb([hip,m],SH.c,.18*w);line([hip,m],mix(SH.c,'#000000',.25),.012)}
-  else{tube([hip,knee,[ft[0],ft[1]+.07]],[.15,.125,.1],SK.p);line([[hip[0]+.02,hip[1]+.03],[knee[0],knee[1]+.03]],SK.a,.028)}
+  else{tube([hip,knee,[ft[0],ft[1]+.07]],[.17,.14,.1],SK.p);line([[hip[0]+.02,hip[1]+.03],[knee[0],knee[1]+.03]],SK.a,.028)}
   shoe(ft);
 }
 function dragSp(h){
@@ -730,12 +748,13 @@ function rider(part){
   if(hd){const dx=hand[0]-sh[0],dy=hand[1]-sh[1],d=Math.hypot(dx,dy);if(d>.62){hand[0]=sh[0]+dx/d*.62;hand[1]=sh[1]+dy/d*.62}al=Math.min(.32,Math.max(.27,Math.min(d,.62)/1.95))}
   if(part==='far'){                                           /* дальние рука и нога, за байком */
     const kf=ik(hip,footF,.39,.4,1),ef=ik(sh,handF,farL,farL,bend);
-    const fl=st.trick==='flam';
+    if(saddleFar()){legDraw(hip,footF,ik(hip,footF,.39,.4,1),1);legDraw(hip,foot,ik(hip,foot,.39,.4,1),1)}
+    const fl=st.trick==='flam'||swapSide();      /* зеркальная нога рисуется как у фламинго: яркие штаны и кроссовок */
     if(st.trick!=='saddle'){
       if(SH.c){tube([hip,kf,footF],[.12,.1,.08],mix(TONE,'#000000',.25));const m=[hip[0]+(kf[0]-hip[0])*.62,hip[1]+(kf[1]-hip[1])*.62];limb([hip,m],mix(SH.c,'#000000',.2),.16)}
       else{tube([hip,kf,footF],fl?[.15,.13,.115]:[.13,.115,.1],fl?SK.p:SK.pd)}
       if(SN.c)line([footF,[footF[0]+.13,footF[1]-.01]],mix(SN.c,'#000000',.2),fl?.1:.08);else line([footF,[footF[0]+.13,footF[1]-.01]],fl?'#e9e6de':'#8d8a84',fl?.11:.085)}
-    if(st.trick==='dhand')dragSp(handF);if(TE.c){const J=TE.c,mm=[sh[0]+(ef[0]-sh[0])*.45,sh[1]+(ef[1]-sh[1])*.45];tube([sh,ef,handF],[.085,.078,.07],mix(TONE,'#000000',.25));limb([sh,mm],mix(J,'#000000',.3),.11)}else{tube([sh,ef,handF],[.095,.085,.073],SK.a3)}circ(handF[0],handF[1],.046,'#14161b');
+    if(st.trick==='dhand')dragSp(handF);if(TE.c){const J=TE.c,mm=[sh[0]+(ef[0]-sh[0])*.45,sh[1]+(ef[1]-sh[1])*.45];tube([sh,ef,handF],[.085,.078,.07],mix(TONE,'#000000',.25));limb([sh,mm],mix(J,'#000000',.3),.11)}else{tube([sh,ef,handF],[.095,.085,.073],SK.a3)}rsq(handF[0],handF[1],.044,'#14161b');
     return;
   }
   if(!st.crash&&!V.ev&&!isSc(vid)){      /* тормозная педаль справа от подножки: нога давит носком вниз */
@@ -745,12 +764,12 @@ function rider(part){
     if(!FOOT_OFF.includes(st.trick)&&st.trick!=='seatbar'&&bp>.001){foot[0]+=.012*bp;foot[1]-=.05*bp}}
   const knee=ik(hip,foot,.39,.4,1),elbow=ik(sh,[hand[0]-.02,hand[1]-.035*st.grip*(loose?0:1)],al,al,bend);
   /* нога: штаны, наколенник, ботинок */
-  if(st.trick==='saddle'){const k2=ik(hip,footF,.39,.4,1);legDraw(hip,footF,k2,1)}
-  legDraw(hip,foot,knee);
+  if(!saddleFar()){if(st.trick==='saddle'){const k2=ik(hip,footF,.39,.4,1);legDraw(hip,footF,k2,1)}
+  legDraw(hip,foot,knee)}
   /* корпус */
   const dx=sh[0]-hip[0],dy=sh[1]-hip[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,
     P=(t,o)=>[hip[0]+ux*t*L+uy*o,hip[1]+uy*t*L-ux*o];
-  shape([P(-.05,-.09),P(.35,-.1),P(.8,-.17),P(1.07,-.08),P(1.06,.08),P(.7,.14),P(.2,.11),P(-.08,.08)],grad(P(.5,.14)[0],P(.5,.14)[1],P(.5,-.14)[0],P(.5,-.14)[1],J1,J2));
+  shape([P(-.06,-.11),P(.4,-.13),P(.85,-.17),P(1.07,-.12),P(1.07,.1),P(.75,.15),P(.2,.14),P(-.07,.11)],grad(P(.5,.14)[0],P(.5,.14)[1],P(.5,-.14)[0],P(.5,-.14)[1],J1,J2));
   poly([P(.28,.11),P(.55,.13),P(.86,-.14),P(.62,-.125)],'#f4f1e9');
   line([P(.05,-.075),P(.05,.085)],'#14161b',.05);
   shape([P(.3,-.12),P(.82,-.19),P(.9,-.13),P(.36,-.075)],'#20232b',.009);
@@ -759,7 +778,7 @@ function rider(part){
   /* шея и рука */
   limb([P(1,0),P(1.14,.02)],'#c98d68',.07);
   if(TE.c){const a0=P(.93,0),mm=[a0[0]+(elbow[0]-a0[0])*.45,a0[1]+(elbow[1]-a0[1])*.45];tube([a0,elbow,hand],[.1,.09,.075],TONE);limb([a0,mm],J1,.125)}
-  else{tube([P(.93,0),elbow,hand],[.11,.098,.08],SK.a)}
+  else{tube([P(.93,0),elbow,hand],[.12,.108,.088],SK.a)}
   g.save();g.translate(hand[0],hand[1]);g.rotate(loose?.7:st.grip*1.05);
   circ(0,0,.058,OUT);circ(0,0,.045,'#2d313b');line([[.008,.035],[.075,.018]],'#14161b',.03);line([[-.035,.03],[.02,.045]],SK.a,.016);g.restore();
   if(hd)dragSp(hand);
@@ -832,9 +851,9 @@ function bike(withRider){
   line([[.62,.47],[.66,.55]],AC,.014);
   }
   /* периметральная рама: две толстые балки */
-  limb([[.84,.89],[.68,.73],[.46,.55],[.44,.4]],'#1c1f27',.075);line([[.83,.905],[.68,.755],[.47,.58]],'#8b93a3',.014);
-  limb([[.86,.86],[.8,.58],[.7,.36]],'#1c1f27',.036);
-  limb([[.46,.56],[.16,.73]],'#1c1f27',.035);
+  limb([[.84,.89],[.68,.73],[.46,.55],[.44,.4]],(V.cf||'#1c1f27'),.075);line([[.83,.905],[.68,.755],[.47,.58]],'#8b93a3',.014);
+  limb([[.86,.86],[.8,.58],[.7,.36]],(V.cf||'#1c1f27'),.036);
+  limb([[.46,.56],[.16,.73]],(V.cf||'#1c1f27'),.035);
   for(const[x,y]of[[.47,.54],[.45,.42],[.81,.855]])circ(x,y,.016,'#d5d9e0');
   if(!sur){/* выхлоп */
   limb([[.76,.66],[.86,.6],[.82,.43],[.66,.28],[.42,.3],[.26,.44]],'#a9adb5',.04);
@@ -846,7 +865,7 @@ function bike(withRider){
   shape([[.14,.73],[.47,.71],[.43,.58],[.27,.57]],WHT);
   poly([[.16,.73],[.46,.72],[.455,.7],[.17,.705]],'#171a22');
   g.save();g.translate(.375,.645);g.scale(1,-1);g.fillStyle='#12161f';g.font='italic 900 .064px system-ui';g.textAlign='center';g.fillText(V.tag,0,.026);g.restore();
-  shape([[.13,.85],[.22,.905],[.45,.89],[.68,.93],[.68,.83],[.23,.81]],'#171a22');
+  shape([[.13,.85],[.22,.905],[.45,.89],[.68,.93],[.68,.83],[.23,.81]],(V.cs||'#171a22'));
   line([[.2,.9],[.45,.885],[.66,.92]],AC,.012);
   shape([[.6,.91],[.73,1.0],[.87,.94],[1.0,.74],[.91,.66],[.82,.6],[.74,.73],[.63,.79]],OR(.62,.6,.86,1));
   poly([[.65,.85],[.875,.89],[.95,.76],[.74,.75]],WHT);poly([[.82,.61],[.91,.66],[.99,.74],[.86,.71]],'#171a22');
@@ -862,7 +881,7 @@ function bike(withRider){
 
   limb([[.03,R+.12],[piv[0]-.02,piv[1]+.085]],'#14161b',.022);              /* защита цепи */
   unstretch(0,R,()=>{disc(0,R,.07);shape([[-.085,R+.02],[-.035,R+.075],[-.005,R+.035],[-.055,R-.01]],AC)});
-  spring([onArm[0]-.03,onArm[1]+.015],T(.19,.72),.042,6);
+  spring([onArm[0]-.03,onArm[1]+.015],T(.19,.72),.042,6,V.cp||undefined);
 
   /* передняя вилка: перо скользит в трубе */
   const top=T(.86,1.03),ax=[WB,RF],dx=top[0]-ax[0],dy=top[1]-ax[1],
@@ -879,7 +898,7 @@ function bike(withRider){
   shape([q(.9,1.06),q(1.02,1.0),q(1.03,.85),q(.93,.82)],WHT);
   const lamp=q(1.0,.93);circ(lamp[0],lamp[1],.04,'#fff6cf');g.globalAlpha=.08;poly([lamp,[lamp[0]+1.3,lamp[1]+.12],[lamp[0]+1.3,lamp[1]-.5]],'#fff1b0');g.globalAlpha=1;
   g.save();g.translate(0,R-sr);g.rotate(tilt);g.translate(0,-R);
-  limb([[.86,1.02],[.83,1.11],[.76,1.09]],'#22252e',.035);limb([[.79,1.09],[.73,1.08]],'#0e1015',.055);
+  limb([[.86,1.02],[.83,1.11],[.76,1.09]],(V.cb||'#22252e'),.035);limb([[.79,1.09],[.73,1.08]],(V.cg||'#0e1015'),.055);
   circ(.805,1.095,.024,'#e5483b');
   shape([[.78,1.13],[.87,1.135],[.9,1.08],[.855,1.055],[.83,1.1]],AC,.01);line([[.82,1.02],[.86,1.06]],AC,.04);
   line([[.83,1.11],[.9,1.08],[.91,1.04]],'#c9ced6',.014);
@@ -894,6 +913,34 @@ const W1={};for(const k in W1D){W1[k]=new Image();W1[k].src='data:image/webp;bas
 const W1S=1.72/560,W1OX=-.29,W1OY=397*1.72/560;                     /* пиксели картинки -> метры (тот же масштаб, что был у исходной картинки) */
 /* перекраска слоёв Wish 01: оранжевое (наклейки, вилка) и чёрный пластик меняют цвет по выбору игрока */
 const W1T={};
+
+const PREG={
+ w02:{body:{bar:[[[680,83],[725,83],[725,120],[680,120]],[[740,85],[760,85],[760,130],[740,130]]],grip:[[[698,25],[765,25],[765,85],[698,85]]],
+  seat:[[[255,203],[275,198],[330,212],[400,230],[430,232],[500,218],[550,212],[565,213],[580,212],[640,198],[655,200],[640,208],[600,225],[540,245],[480,268],[430,290],[400,298],[360,282],[300,252],[262,225]]],
+  spr:[[[510,318],[595,318],[595,362],[510,362]]]}},
+ w01:{body:{grip:[[[339,2],[372,2],[374,30],[340,26]],[[318,40],[352,40],[352,62],[318,60]]],bar:[[[340,28],[392,28],[392,95],[360,95],[345,60]]],
+  seat:[[[110,128],[150,118],[190,120],[250,128],[300,126],[330,113],[360,104],[362,128],[330,148],[250,148],[190,146],[150,146],[112,140]]],
+  spr:{h:1,p:[[[180,205],[230,205],[230,265],[180,265]]]}}},
+ kf1:{body:{bar:[[[480,10],[562,10],[562,45],[480,45]]],grip:[[[520,12],[562,12],[562,32],[520,32]]],seat:[[[255,446],[570,446],[575,500],[255,505]]]}}};
+const PMAP={bar:'cb',grip:'cg',seat:'cs',spr:'cp'},EXC=new WeakMap();
+function exTint(id,L,base,Vv){
+  const tbl=PREG[id];if(!tbl)return L;const out={...L},key=['cb','cg','cs','cp'].map(p=>Vv[p]||'').join('|');
+  for(const k in tbl){const bi=base[k],li=L[k];if(!bi||!bi.naturalWidth)continue;const W=bi.naturalWidth,H=bi.naturalHeight;
+    let m=EXC.get(li);if(!m)EXC.set(li,m={});
+    if(!m[key]){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(li,0,0);
+      const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');ox.drawImage(bi,0,0);const od=ox.getImageData(0,0,W,H).data;
+      const d=x.getImageData(0,0,W,H),q=d.data;
+      for(const pk in tbl[k]){const hex=Vv[PMAP[pk]];if(!hex)continue;const reg=tbl[k][pk],hue=!Array.isArray(reg),polys=hue?reg.p:reg,T=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+        const mc=document.createElement('canvas');mc.width=W;mc.height=H;const mq=mc.getContext('2d');mq.fillStyle='#000';
+        for(const p of polys){mq.beginPath();p.forEach((a,i)=>i?mq.lineTo(a[0],a[1]):mq.moveTo(a[0],a[1]));mq.closePath();mq.fill()}
+        const md=mq.getImageData(0,0,W,H).data;
+        for(let i=0;i<q.length;i+=4){if(md[i+3]<128||od[i+3]<10)continue;
+          const r=od[i]/255,gg=od[i+1]/255,b=od[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),sat=mx?(mx-mn)/mx:0;
+          if(hue){if(sat>.45&&mx>.35){const f=Math.min(mx/.95,1.1);for(let j=0;j<3;j++)q[i+j]=Math.min(255,T[j]*f)}}
+          else if(sat<.5){const w=Math.max(0,Math.min(1,(.6-mx)/.2));if(w<=0)continue;const f=Math.min(1.15,.3+mx*2.6);for(let j=0;j<3;j++)q[i+j]=Math.min(255,q[i+j]*(1-w)+T[j]*f*w)}}}
+      x.putImageData(d,0,0);m[key]=c}
+    out[k]=m[key]}
+  return out}
 function w01Tint(pl,ac,fk){
   const key=[pl?pl.join():'',ac||'',fk||''].join('|');if(W1T[key])return W1T[key];
   const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),P=pl&&pl.map(hx),A=ac&&hx(ac),F=fk&&hx(fk),mixc=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
@@ -917,14 +964,14 @@ function wish01(withRider){
   const sr=st.sr*V.susp/k,sf=st.sf*V.susp/k,tilt=Math.atan((sr-sf)/WBg);
   const C=Math.cos(tilt),Sn=Math.sin(tilt),T=(x,y)=>[x*C-(y-Rg)*Sn,x*Sn+(y-Rg)*C+Rg-sr];
   const A=(px,py)=>[W1OX+px*W1S,W1OY-py*W1S];
-  const cu=V.cu||{},LY=(cu.pl||cu.ac||cu.fork)&&['body','swing','cal','slider'].every(k=>W1[k].complete&&W1[k].naturalWidth>0)?w01Tint(cu.pl?V.pl:null,cu.ac?V.ac:null,cu.fork?V.fork:null):W1;
+  const cu=V.cu||{},LY0=(cu.pl||cu.ac||cu.fork)&&['body','swing','cal','slider'].every(k=>W1[k].complete&&W1[k].naturalWidth>0)?w01Tint(cu.pl?V.pl:null,cu.ac?V.ac:null,cu.fork?V.fork:null):W1,LY=V.hx?exTint('w01',LY0,W1,V):LY0;
   const lay=im=>{g.save();g.translate(W1OX,W1OY);g.scale(W1S,-W1S);g.drawImage(im,0,0);g.restore()};
   const wl=(im,c,h)=>{g.save();g.translate(c[0],c[1]);g.rotate(-st.wheel);g.scale(W1S,-W1S);g.drawImage(im,-h,-h);g.restore()};
   const ready=['body','swing','slider','cal'].every(k=>W1[k].complete&&W1[k].naturalWidth>0);
   const Wr=A(87,316),Wf=A(467,311),Pp=A(233,289),J=A(440,252);
   /* колёса рисуем кругами: у картинки они овальные и ось смещена, поэтому при вращении «бились» */
   const Cr=A(90,313.5),Cf=A(465.5,309),rr=83.5*W1S,rf=89*W1S;
-  const rimC=cu.ac?V.ac:'#e8571c',ww=(c,r,rc)=>{const N=26;g.save();g.translate(c[0],c[1]);g.scale(1/LEN,1);g.rotate(-st.wheel*Rg/r);
+  const rimC=V.cr||(cu.ac?V.ac:'#e8571c'),ww=(c,r,rc)=>{const N=26;g.save();g.translate(c[0],c[1]);g.scale(1/LEN,1);g.rotate(-st.wheel*Rg/r);
     g.lineCap='butt';g.strokeStyle='#0f1116';g.lineWidth=r*.22;g.beginPath();g.arc(0,0,r*.83,0,7);g.stroke();
     g.strokeStyle='#2c303a';g.lineWidth=r*.02;g.beginPath();g.arc(0,0,r*.78,0,7);g.stroke();
     for(let i=0;i<N;i++){g.save();g.rotate(i/N*6.2832);g.fillStyle='#14161c';g.fillRect(r*.9,-r*.075,r*.1,r*.15);g.fillStyle='#3a3f4b';g.fillRect(r*.955,-r*.06,r*.03,r*.05);g.restore()}
@@ -985,7 +1032,7 @@ function scooter(withRider){
   circ(.032,.38,.018,st.br>.05?'#ff2a1f':'#8a1812');                       /* стоп-сигнал на упоре */
   if(st.br>.05){g.globalAlpha=st.br*.35;circ(.032,.38,.07,'#ff2a1f');g.globalAlpha=1}
   /* дека-батарея */
-  shape([[.3,.205],[.3,.115],[.94,.115],[.96,.205]],grad(0,.115,0,.205,'#4b4f58','#7a808b'));
+  shape([[.3,.205],[.3,.115],[.94,.115],[.96,.205]],V.cs||grad(0,.115,0,.205,'#4b4f58','#7a808b'));
   line([[.32,.2],[.94,.2]],'#9097a3',.01);line([[.34,.128],[.92,.128]],GD,.012);
   g.fillStyle='#14161b';g.beginPath();g.rect(.62,.135,.22,.052);g.fill();                          /* табличка G2 */
   g.save();g.translate(.66,.176);g.scale(1,-1);g.fillStyle=OR;g.font='italic 900 .05px system-ui';g.textAlign='left';g.fillText('G2',0,0);g.restore();
@@ -1002,7 +1049,7 @@ function scooter(withRider){
   fender(WB,RF,.15,2.55,.032);
   circ(WB,RF,.03,'#d5d9e0');
   g.save();g.translate(0,R-sr);g.rotate(tilt);g.translate(0,-R);
-  limb([[BX-.06,BY],[BX+.035,BY+.005]],'#0e1015',.055);              /* руль с грипсой */
+  limb([[BX-.06,BY],[BX+.035,BY+.005]],(V.cg||'#0e1015'),.055);              /* руль с грипсой */
   circ(BX,BY-.03,.032,GD);
   shape([[BX-.09,BY+.03],[BX+.03,BY+.05],[BX+.045,BY+.115],[BX-.05,BY+.135],[BX-.1,BY+.08]],'#12141a',.008);   /* дисплей с фарой */
   shape([[BX+.032,BY+.06],[BX+.05,BY+.062],[BX+.055,BY+.105],[BX+.04,BY+.108]],'#fff6cf',.004);
@@ -1020,21 +1067,21 @@ const KG={S:.00166,rx:246.26,ry:700.29,fx:911.84,fy:699.93,q:0.8,ox:144,oy:66,bw
 const KGI={};for(const k in KGD){KGI[k]=new Image();KGI[k].src='data:image/webp;base64,'+KGD[k]}
 /* перекраска оранжевого (обод и наклейки) в выбранный игроком цвет */
 const KGT={};
-function kgTint(ac){
-  if(KGT[ac])return KGT[ac];
-  const T=[1,3,5].map(i=>parseInt(ac.slice(i,i+2),16)),out={};
-  for(const k of['body','wR','wF']){const im=KGI[k],c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
+function kgTint(ac,rc){const KEY=(ac||'')+'|'+(rc||'');
+  if(KGT[KEY])return KGT[KEY];
+  const hx=c=>c&&[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),A=hx(ac),RC=hx(rc)||A,out={};
+  for(const k of['body','wR','wF']){const TT=k[0]==='w'?RC:A;if(!TT){out[k]=KGI[k];continue}const im=KGI[k],c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
     const d=x.getImageData(0,0,c.width,c.height),q=d.data;
     for(let i=0;i<q.length;i+=4){if(q[i+3]<10)continue;
       const r=q[i]/255,g=q[i+1]/255,b=q[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),dd=mx-mn,sat=mx?dd/mx:0;let h=0;
       if(dd>1e-6)h=(mx===r?((g-b)/dd+6)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4)*60;
       if(sat>.45&&mx>.35&&h>5&&h<45){const f=mx/.95,t=f>1?Math.min(1,(f-1)*.8):0;
-        q[i]=(T[0]*Math.min(f,1))*(1-t)+255*t;q[i+1]=(T[1]*Math.min(f,1))*(1-t)+255*t;q[i+2]=(T[2]*Math.min(f,1))*(1-t)+255*t}}
+        q[i]=(TT[0]*Math.min(f,1))*(1-t)+255*t;q[i+1]=(TT[1]*Math.min(f,1))*(1-t)+255*t;q[i+2]=(TT[2]*Math.min(f,1))*(1-t)+255*t}}
     x.putImageData(d,0,0);out[k]=c}
-  return KGT[ac]=out}
+  return KGT[KEY]=out}
 function kugoo(withRider){
   const sr=st.sr*V.susp,sf=st.sf*V.susp,tilt=Math.atan((sr-sf)/WB);tiltG=tilt;
-  const ready=['body','wR','wF'].every(k=>KGI[k].complete&&KGI[k].naturalWidth>0),cu=V.cu||{},L=ready&&cu.ac?kgTint(V.ac):KGI;
+  const ready=['body','wR','wF'].every(k=>KGI[k].complete&&KGI[k].naturalWidth>0),cu=V.cu||{},L0=ready&&(cu.ac||V.cr)?kgTint(cu.ac?V.ac:null,V.cr):KGI,L=ready&&V.hx?exTint('kf1',L0,KGI,V):L0;
   g.save();g.scale(LEN,1);
   /* подвеска: колёса стоят на земле, рама и наездник проседают на амортизаторах (сзади и спереди по отдельности) */
   const wheelSpace=()=>{g.scale(1/LEN,1);g.translate(0,R);g.scale(KG.S,-KG.S);g.translate(-KG.rx,-KG.ry)};      /* дальше координаты — пиксели фото */
@@ -1067,21 +1114,21 @@ const W2I={};for(const k in W2D){W2I[k]=new Image();W2I[k].src='data:image/webp;
 const W2={S:1.15/363.5,W:591,H:392,rx:110,ry:271,fx:473.5,fy:269.5,hr:94,hf:96.5,rr:91.2,rf:93.4,lx:94,ly:114,hx:410,hy:82,jx:431,jy:182,qx:189,qy:230};   /* jx,jy — шарнир вилки (верх нижнего пера), qx,qy — стык маятника с рамой */
 /* перекраска оранжевого (рама, обод, наклейки) в выбранный игроком цвет */
 const W2T={};
-function w2Tint(ac){
-  if(W2T[ac])return W2T[ac];
-  const T=[1,3,5].map(i=>parseInt(ac.slice(i,i+2),16)),out={};
-  for(const k in W2I){const im=W2I[k],c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
+function w2Tint(ac,rc){const KEY=(ac||'')+'|'+(rc||'');
+  if(W2T[KEY])return W2T[KEY];
+  const hx=c=>c&&[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),A=hx(ac),RC=hx(rc)||A,out={};
+  for(const k in W2I){const TT=k[0]==='w'?RC:A;if(!TT){out[k]=W2I[k];continue}const im=W2I[k],c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
     const d=x.getImageData(0,0,c.width,c.height),q=d.data;
     for(let i=0;i<q.length;i+=4){if(q[i+3]<10)continue;
       const r=q[i]/255,g=q[i+1]/255,b=q[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),dd=mx-mn,sat=mx?dd/mx:0;let h=0;
       if(dd>1e-6)h=(mx===r?((g-b)/dd+6)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4)*60;
       if(sat>.45&&mx>.35&&h>5&&h<45){const f=mx/.95,t=f>1?Math.min(1,(f-1)*.8):0;
-        q[i]=(T[0]*Math.min(f,1))*(1-t)+255*t;q[i+1]=(T[1]*Math.min(f,1))*(1-t)+255*t;q[i+2]=(T[2]*Math.min(f,1))*(1-t)+255*t}}
+        q[i]=(TT[0]*Math.min(f,1))*(1-t)+255*t;q[i+1]=(TT[1]*Math.min(f,1))*(1-t)+255*t;q[i+2]=(TT[2]*Math.min(f,1))*(1-t)+255*t}}
     x.putImageData(d,0,0);out[k]=c}
-  return W2T[ac]=out}
+  return W2T[KEY]=out}
 function wish02(withRider){
   const sr=st.sr*V.susp,sf=st.sf*V.susp,tilt=Math.atan((sr-sf)/WB);
-  const ready=['body','wR','wF','oR','oF'].every(k=>W2I[k].complete&&W2I[k].naturalWidth>0),cu=V.cu||{},L=ready&&cu.ac?w2Tint(V.ac):W2I;
+  const ready=['body','wR','wF','oR','oF'].every(k=>W2I[k].complete&&W2I[k].naturalWidth>0),cu=V.cu||{},L0=ready&&(cu.ac||V.cr)?w2Tint(cu.ac?V.ac:null,V.cr):W2I,L=ready&&V.hx?exTint('w02',L0,W2I,V):L0;
   g.save();g.scale(LEN,1);
   const wheelSpace=()=>{g.scale(1/LEN,1);g.translate(0,R);g.scale(W2.S,-W2.S);g.translate(-W2.rx,-W2.ry)};      /* дальше координаты — пиксели картинки */
   /* колёса стоят на земле и крутятся; нижняя часть вилки и маятник остаются на их осях */
@@ -1254,7 +1301,7 @@ function saveMoney(){try{localStorage.setItem('pit_money',Math.floor(money));loc
 setInterval(()=>{saveMoney();saveProf()},1500);addEventListener('pagehide',()=>{saveMoney();saveProf()});
 if(!own.includes(v0)&&!tester)v0='old';
 setVeh(v0);
-let gsel='old';
+let gsel='old',gedit=false,etab='u';
 const topKmh=v=>Math.round((v.acc-.4)/(v.acc/v.vmax+.03)*3.6);
 function gBike(){const c=$('gcv'),w=c.clientWidth,h=c.clientHeight;if(!w)return;const d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;
   const sv=[g,st,V,vid,R,RF,WB,POSE,tiltG];g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);vid=gsel;V=VEH[vid];R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;st=mkSt(false,POSE);
@@ -1262,8 +1309,8 @@ function gBike(){const c=$('gcv'),w=c.clientWidth,h=c.clientHeight;if(!w)return;
   try{bike(false)}finally{[g,st,V,vid,R,RF,WB,POSE,tiltG]=sv}}
 function gShow(){const v=VEH[gsel],owned=own.includes(gsel),has=owned||tester,can=money>=v.pr,cur=gsel===vid;
   const row=(n,val,max,t)=>`<div class="st"><span>${n}</span><i><u style="width:${Math.round(val/max*100)}%"></u></i><em>${t}</em></div>`,all=Object.values(VEH);
-  $('ginfo').innerHTML=`<b>${v.n}</b><small>${v.d}</small>`+row('Скорость',topKmh(v),Math.max(...all.map(topKmh)),topKmh(v)+' км/ч')+row('Разгон',v.acc,10,v.acc+' м/с²')+row('Отрыв колеса',v.lift,1.2,Math.round(v.lift*100)+'%')+
-   `<div class="st"><span>Двигатель</span><i style="background:none"></i><em>${v.ev?I('bolt')+' '+(v.eng||'электро'):v.eng+' см³'}</em></div><button id="gbuy"${cur||(!has&&!can)?' disabled':''}>${cur?'Выбрано':has?'Выбрать':can?'Купить за $'+v.pr:'Нужно $'+v.pr}</button>`+(has?paintUI(gsel):'');
+  $('ginfo').innerHTML=`<b>${v.n}</b><small>${v.d}</small>`+row('Скорость',topKmh(v),Math.max(...all.map(topKmh)),topKmh(v)+' км/ч')+row('Разгон',v.acc,10,(+v.acc).toFixed(1)+' м/с²')+row('Отрыв колеса',v.lift,1.2,Math.round(v.lift*100)+'%')+
+   `<div class="st"><span>Двигатель</span><i style="background:none"></i><em>${v.ev?I('bolt')+' '+(v.eng||'электро'):v.eng+' см³'}</em></div><button id="gbuy"${cur||(!has&&!can)?' disabled':''}>${cur?'Выбрано':has?'Выбрать':can?'Купить за $'+v.pr:'Нужно $'+v.pr}</button>`+(has?(gedit?edUI(gsel):'<button id="gedit">Редактировать</button>'):'');
   for(const e of $('cards').children)e.classList.toggle('cur',e.dataset.v===gsel);gBike()}
 function shopUI(){$('bal').innerHTML=I('coin')+' $'+Math.floor(money)+(tester?' · режим тестера: всё бесплатно':'');
   $('cards').innerHTML=Object.keys(VEH).sort((a,b)=>VEH[a].pr-VEH[b].pr).map(id=>`<button class="gi" data-v="${id}"><span>${I(VEH[id].ic)}</span>${VEH[id].n}</button>`).join('');gsel=vid;const selected=$('cards').querySelector('[data-v="'+gsel+'"]');if(selected)selected.scrollIntoView({inline:'center',block:'nearest'})}
@@ -1329,8 +1376,10 @@ $('profb').addEventListener('click',e=>{e.currentTarget.blur();openProf()});
 $('menuProf').addEventListener('click',openProf);$('pClose').addEventListener('click',closeProf);
 $('pEdit').addEventListener('click',()=>openNick(true));$('sEdit').addEventListener('click',()=>openNick(true));
 profBtn();if(!prof.nick)openNick(false);
-$('cards').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;gsel=b.dataset.v;gShow();b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
-$('ginfo').addEventListener('click',e=>{const c=e.target.closest('[data-pk]');if(c){paint(gsel,c.dataset.pk,+c.dataset.i);gShow();return}const b=e.target.closest('#gbuy');if(!b||b.disabled)return;const id=gsel;if(!own.includes(id)&&!tester){if(money<VEH[id].pr)return;money-=VEH[id].pr;own.push(id);saveMoney()}setVeh(id);reset();$('bal').innerHTML=I('coin')+' $'+Math.floor(money);gShow()});
+$('cards').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;gsel=b.dataset.v;gedit=false;gShow();b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
+$('ginfo').addEventListener('input',e=>{const p=e.target.closest('[data-pc]');if(p){paintX(gsel,p.dataset.pc,p.value);gBike()}});
+$('ginfo').addEventListener('change',e=>{if(e.target.closest('[data-pc]'))gShow()});
+$('ginfo').addEventListener('click',e=>{const ge=e.target.closest('#gedit,#gback,[data-tab],[data-px]');if(ge){if(ge.id==='gedit')gedit=true;else if(ge.id==='gback')gedit=false;else if(ge.dataset.tab)etab=ge.dataset.tab;else paintX(gsel,ge.dataset.px,ge.dataset.c||null);gShow();return}const up=e.target.closest('[data-up]');if(up){if(!up.disabled)buyUpg(gsel,up.dataset.up);return}const c=e.target.closest('[data-pk]');if(c){paint(gsel,c.dataset.pk,+c.dataset.i);gShow();return}const b=e.target.closest('#gbuy');if(!b||b.disabled)return;const id=gsel;if(!own.includes(id)&&!tester){if(money<VEH[id].pr)return;money-=VEH[id].pr;own.push(id);saveMoney()}setVeh(id);reset();$('bal').innerHTML=I('coin')+' $'+Math.floor(money);gShow()});
 addEventListener('resize',()=>{if(!$('shop').hidden)gBike()});
 addEventListener('keydown',e=>{if(e.code==='Escape'){if(gearOpen)closeGear();else if(dayOpen)closeDay();else if(onlOpen)closeOnl();else if(nickOpen)closeNick();else if(profOpen)closeProf();else if(setOpen)closeSet();else if(!$('shop').hidden)closeShop()}});
 
@@ -1414,7 +1463,7 @@ function stepRemote(e,dt){
   if(Math.abs(px-s.x)>25||(s.crash&&!T.cr))s.x=px;else s.x+=(px-s.x)*k;      /* предсказание между снимками + сглаживание */
   for(const[a,b]of[['v','v'],['a','a'],['sr','sr'],['sf','sf'],['lean','ln'],['grip','gp'],['fly','fl']])s[a]+=(T[b]-s[a])*k;
   s.oh=!!T.oh;s.ok=(s.ok||0)+((s.oh?1:0)-(s.ok||0))*Math.min(1,dt*8);s.bp=(s.bp||0)+((T.br?1:0)-(s.bp||0))*Math.min(1,dt*18);s.th=T.th;s.br=T.br;s.wm=!!T.wm;s.leg=T.lg;s.crash=T.cr?1:0;
-  if(tr!==s.trick||sy!==s.style){const soft=tr===s.trick;asEntity(e,()=>{s.from=pose().slice()});s.prev=s.trick;s.trick=tr;s.style=sy;s.soft=soft;s.dur=soft&&tr==='flam'?.5:0;s.hop=soft?CROUCH:0;s.landed=true}
+  if(tr!==s.trick||sy!==s.style){const soft=tr===s.trick;asEntity(e,()=>{s.from=pose().slice()});s.prev=s.trick;s.trick=tr;s.style=sy;s.soft=soft;s.dur=soft&&tr==='flam'?.22:0;s.hop=soft?CROUCH:0;s.landed=true}
   easeFs(s,dt);s.hop+=dt;s.clock+=dt;s.wheel+=s.v*dt/VEH[e.vid].R;
   s.stk+=((isSc(e.vid)&&s.trick!=='stand'&&s.trick!=='flam'?1:0)-s.stk)*Math.min(1,dt*7);
   s.lg+=Math.sign(s.leg-s.lg)*Math.min(Math.abs(s.leg-s.lg),dt/.45)}
@@ -1481,12 +1530,30 @@ const ORIG={};for(const id in VEH)ORIG[id]={...VEH[id]};
 const SHADES=[['#c94f00','#ff7a0f','#ffab52'],['#6f0b10','#d9232b','#ff6b6b'],['#0b3f9e','#1f6fe0','#6fb0ff'],['#12602c','#22a94c','#6fe08f'],['#4b1c82','#8b3fd9','#bd8cff'],['#10131a','#272d39','#434b5b'],['#aab3c2','#e9eef6','#ffffff']];
 const COLS=['#ff7a0f','#ff3b45','#19d3ff','#b6ff2a','#ffd21a','#ff5fc8','#ffffff'];
 const PARTS={pl:'Пластик',ac:'Наклейки',fork:'Вилка'};
+const XP={bar:['Руль','cb'],grip:['Грипсы','cg'],seat:['Сиденье','cs'],rimc:['Диски','cr'],spr:['Пружина','cp'],frm:['Рама','cf']};
+const XOK=(id,k)=>{const im=id==='w01'||id==='w02'||id==='kf1',sc=id==='g2';if(k==='frm')return!im&&!sc;if(k==='spr')return(!im&&!sc)||id==='w01'||id==='w02';if(k==='bar')return!sc;return true};
+const XSW=['#0e1015','#5a6070','#ffffff','#ff7a0f','#ff3b45','#19d3ff','#b6ff2a','#ffd21a'];
 let custom={};try{custom=JSON.parse(localStorage.getItem('pit_custom'))||{}}catch(e){}
-function applyPaint(id){const c=custom[id]||{},o=ORIG[id],v=VEH[id];if(id==='w01')v.cu={pl:c.pl!==undefined,ac:c.ac!==undefined,fork:c.fork!==undefined};if(id==='kf1'||id==='w02')v.cu={ac:c.ac!==undefined};for(const k in PARTS){if(NOPART(id,k))continue;const val=k==='pl'?SHADES[c[k]]:COLS[c[k]];if(val!==undefined)v[k]=val;else if(o[k]!==undefined)v[k]=o[k];else delete v[k]}}
+function applyPaint(id){const c=custom[id]||{},o=ORIG[id],v=VEH[id];if(id==='w01')v.cu={pl:c.pl!==undefined,ac:c.ac!==undefined,fork:c.fork!==undefined};if(id==='kf1'||id==='w02')v.cu={ac:c.ac!==undefined};for(const k in PARTS){if(NOPART(id,k))continue;const val=k==='pl'?SHADES[c[k]]:COLS[c[k]];if(val!==undefined)v[k]=val;else if(o[k]!==undefined)v[k]=o[k];else delete v[k]}
+  for(const k in XP){const c2=c[k],pr=XP[k][1];if(typeof c2==='string'&&XOK(id,k))v[pr]=c2;else delete v[pr]}
+  v.hx=['cb','cg','cs','cp'].map(p=>v[p]||'').join('|');if(v.hx==='|||')delete v.hx}
+function paintX(id,k,hex){const c=custom[id]||(custom[id]={});if(hex)c[k]=hex;else delete c[k];applyPaint(id);try{localStorage.setItem('pit_custom',JSON.stringify(custom))}catch(e){}}
 function paint(id,k,i){const c=custom[id]||(custom[id]={});if(i<0)delete c[k];else c[k]=i;applyPaint(id);try{localStorage.setItem('pit_custom',JSON.stringify(custom))}catch(e){}}
 function paintUI(id){const c=custom[id]||{};return Object.keys(PARTS).filter(k=>!(NOPART(id,k))).map(k=>`<div class="sw"><span>${PARTS[k]}</span><button data-pk="${k}" data-i="-1" class="${c[k]===undefined?'cur':''}" title="Заводской">↺</button>`+
-  (k==='pl'?SHADES.map(a=>a[1]):COLS).map((col,i)=>`<button data-pk="${k}" data-i="${i}" class="${c[k]===i?'cur':''}" style="background:${col}" aria-label="цвет ${i+1}"></button>`).join('')+'</div>').join('')}
+  (k==='pl'?SHADES.map(a=>a[1]):COLS).map((col,i)=>`<button data-pk="${k}" data-i="${i}" class="${c[k]===i?'cur':''}" style="background:${col}" aria-label="цвет ${i+1}"></button>`).join('')+'</div>').join('')+Object.keys(XP).filter(k=>XOK(id,k)).map(k=>{const cur=c[k],lb=k==='seat'&&isSc(id)?'Дека':XP[k][0];return `<div class="sw"><span>${lb}</span><button data-px="${k}" data-c="" class="${cur?'':'cur'}" title="Заводской">↺</button>`+XSW.map(col=>`<button data-px="${k}" data-c="${col}" class="${cur===col?'cur':''}" style="background:${col}" aria-label="цвет"></button>`).join('')+`<input type="color" data-pc="${k}" value="${cur||'#888888'}"></div>`}).join('')}
+function edUI(id){return '<div class="ed"><div class="tabs"><button data-tab="u" class="'+(etab==='u'?'cur':'')+'">Прокачка</button><button data-tab="c" class="'+(etab==='c'?'cur':'')+'">Цвета</button></div>'+(etab==='u'?upgUI(id):'<div class="upg"><b>Раскраска</b></div>'+paintUI(id))+'<button id="gback">Готово</button></div>'}
 for(const id in VEH)applyPaint(id);
+/* ===== прокачка: мотор, батарея, контроллер (у каждого транспорта свои уровни 0–5) ===== */
+const UPG_MAX=5,UPG_K={m:{acc:.08,mult:1},b:{vmax:.05,mult:1.2},c:{lift:.04,mult:.8}};
+const upgName=(v,k)=>k==='m'?(v.ev?'Мотор':'Двигатель'):k==='b'?(v.ev?'Батарея':'Бак и топливо'):(v.ev?'Контроллер':'Карбюратор');
+let upg={};try{upg=JSON.parse(localStorage.getItem('pit_upg'))||{}}catch(e){}
+function applyUpg(id){const o=ORIG[id],v=VEH[id],u=upg[id]||{};v.acc=+(o.acc*(1+.08*(u.m||0))).toFixed(2);v.vmax=+(o.vmax*(1+.05*(u.b||0))).toFixed(2);v.lift=+(o.lift*(1+.04*(u.c||0))).toFixed(3)}
+for(const id in VEH)applyUpg(id);
+const upgCost=(id,k)=>{const l=(upg[id]||{})[k]||0;return Math.round((150+VEH[id].pr*.06)*(l+1)*UPG_K[k].mult/10)*10};
+function upgUI(id){const v=VEH[id],u=upg[id]||{};
+  return '<div class="upg"><b>Прокачка</b>'+['m','b','c'].map(k=>{const l=u[k]||0,max=l>=UPG_MAX,c=upgCost(id,k);
+    return `<div class="ur"><span>${upgName(v,k)}</span><i>${Array.from({length:UPG_MAX},(_,i)=>`<u class="${i<l?'on':''}"></u>`).join('')}</i><button data-up="${k}"${max||(!tester&&money<c)?' disabled':''}>${max?'Макс.':tester?'Бесплатно':'$'+c}</button></div>`}).join('')+'</div>'}
+function buyUpg(id,k){const u=upg[id]||(upg[id]={}),l=u[k]||0,c=upgCost(id,k);if(l>=UPG_MAX)return;if(!tester){if(money<c)return;money-=c}u[k]=l+1;applyUpg(id);saveMoney();try{localStorage.setItem('pit_upg',JSON.stringify(upg))}catch(e){}$('bal').innerHTML=I('coin')+' $'+Math.floor(money);gShow()}
 let zoom=1,dir=1;try{zoom=Math.min(1.5,Math.max(.6,+localStorage.getItem('pit_zoom')||1))}catch(e){}
 $('zoom').value=Math.round(zoom*100);$('zoomv').textContent=$('zoom').value+'%';
 $('zoom').addEventListener('input',e=>{zoom=e.target.value/100;$('zoomv').textContent=e.target.value+'%';try{localStorage.setItem('pit_zoom',zoom)}catch(x){}});
@@ -1641,9 +1708,14 @@ function menuRender(dt){
   {const key=vid+mapId;if(menuRender.k!==key){menuRender.k=key;menuSub()}}
   const sv=[st,V,R,RF,WB,POSE,tiltG];
   try{V=VEH[vid];R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;
-    if(!mst||mst.vid!==vid){mst=mkSt(false,POSE);mst.vid=vid;mst.x=st?st.x:0}
+    if(!mst||mst.vid!==vid){mst=mkSt(false,POSE);mst.vid=vid;mst.x=st?st.x:0;mst.hop=9;mst.mt=1.2;mst.mi=0;mst.am=.8;mst.mk=0}
     st=mst;useGear(gearEq);
-    st.clock+=dt;st.v=10;st.x+=st.v*dt;st.wheel+=st.v*dt/R;st.a=.8+.1*Math.sin(st.clock*.9);st.hop=9;st.trick='sit';st.crash=0;st.sr=.03+.015*Math.sin(st.clock*2.3);st.sf=0;
+    /* трюки в меню: по очереди, между ними обычная езда на заднем колесе */
+    st.mt-=dt;if(st.mt<=0){const list=isSc(vid)?['one','stand','flam','hand']:['one','flam','cross','knick','saddle','hand','seatbar'],
+      nx=st.trick==='sit'?list[st.mi++%list.length]:'sit';
+      st.from=pose().slice();st.prev=st.trick;st.trick=nx;st.oh=false;st.style=0;st.soft=false;st.hop=0;st.landed=false;st.mk=1;st.mt=nx==='sit'?.7:2.6}
+    st.hop=Math.min(9,st.hop+dt);st.mk=Math.max(0,st.mk-dt*3);st.am+=((st.trick==='sit'?.8:.95)-st.am)*Math.min(1,dt*3);
+    st.clock+=dt;st.v=10;st.x+=st.v*dt;st.wheel+=st.v*dt/R;st.a=st.am+.05*Math.sin(st.clock*.9);st.crash=0;st.sr=.03+.015*Math.sin(st.clock*2.3)+.05*st.mk;st.sf=0;
     if(mapId==='forest'){const xb=st.x*1.7,L=WB*LEN,gR=hT(xb),gF=hT(xb+dir*L);st.gh=st.h=gR;st.pitch=Math.max(-.45,Math.min(.45,Math.atan2(gF-gR,L)*.7))}else{st.gh=st.h=st.pitch=0}
     const land=W>H*1.05;MN=land?{gy:H*(H<430?.8:.76),bx:W*.2}:{gy:H*.5,bx:0};
     render()
