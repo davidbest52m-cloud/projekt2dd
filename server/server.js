@@ -19,11 +19,11 @@ const JOIN_FAIL_WINDOW_MS = envInt('JOIN_FAIL_WINDOW_MS', 60000);
 const TRUST_PROXY = process.env.TRUST_PROXY ? process.env.TRUST_PROXY === '1' : !!process.env.RENDER;
 const GAME_FILE = path.resolve(__dirname, process.env.GAME_FILE || 'Game/index.html');
 
-const MAPS = new Set(['city', 'forest', 'desert', 'snow']);
-const VEHICLES = new Set(['old', 'kayo', 'sur', 'thor', 'rex', 'volt', 'g2', 'w01', 'w02', 'w04', 'bel', 'bl2', 'kf1']);
+const MAPS = new Set(['skate', 'city', 'forest', 'desert', 'snow']);
+const VEHICLES = new Set(['old', 'kayo', 'sur', 'thor', 'rex', 'volt', 'g2', 'w01', 'w02', 'w04', 'bel', 'bl2', 'kf1', 'st1', 'st2']);
 const PIT_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'cross', 'knick', 'noh', 'hand', 'dhand', 'saddle', 'seatbar']);
 const SCOOTER_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'noh', 'hand', 'dhand']);
-const SCOOTERS = new Set(['g2', 'kf1']);   /* электросамокаты: G2 и Kugoo F1 Pro */
+const SCOOTERS = new Set(['g2', 'kf1', 'st1', 'st2']);   /* электросамокаты: G2 и Kugoo F1 Pro */
 const GEAR_IDS = [
 new Set(['cross', 'blue', 'road', 'retro', 'neon', 'gold', 'city', 'skate', 'velo', 'hard', 'pink']),
 new Set(['red', 'blue', 'green', 'black', 'white', 'neon', 'gold']),
@@ -215,7 +215,7 @@ return room;
 
 /* ===== б/у рынок: объявления хранятся в файле и переживают перезапуск сервера ===== */
 const MARKET_FILE = path.resolve(__dirname, process.env.MARKET_FILE || 'used-market.json');
-const SELLABLE = new Set(['bl2', 'w02', 'bel', 'g2', 'kf1']);
+const SELLABLE = new Set(['st1', 'st2', 'bl2', 'w02', 'bel', 'g2', 'kf1']);
 const PART_IDS = { motor: /^m([1-9]|10)$/, batt: /^b[1-5]$/, ctrl: /^c[1-5]$/, star: /^s[1-5]$/, tire: /^t[1-5]$/ };
 const MAX_PRICE = 1000000, MAX_PER_SELLER = 10, MAX_ACTIVE = 500, MAX_RECORDS = 5000;
 const lots = new Map();
@@ -454,6 +454,9 @@ p.state = {
 
   // ВАЖНО: oh передаёт состояние дополнительной руки/ванхенда; раньше сервер его отбрасывал.
   oh: s.oh ? 1 : 0,
+  h: num(s.h, 0, 8),
+  fk: s.fk ? 1 : 0,
+  au: [0, 1, 2, 3, 4, 5].map(i => num(Array.isArray(s.au) ? s.au[i] : 0, 0, 3)),
 
   tr: allowedTricks.has(s.tr) ? s.tr : 'sit',
   sy: [0, 1, 2].includes(s.sy) ? s.sy : 0,
