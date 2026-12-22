@@ -213,7 +213,140 @@ rooms.set(room.code, room);
 return room;
 }
 
+/* ===== б/у рынок: объявления хранятся в файле и переживают перезапуск сервера ===== */
+const MARKET_FILE = path.resolve(__dirname, process.env.MARKET_FILE || 'used-market.json');
+const SELLABLE = new Set(['w02', 'bel', 'g2', 'kf1']);
+const PART_IDS = { motor: /^m([1-9]|10)$/, batt: /^b[1-5]$/, ctrl: /^c[1-5]$/, star: /^s[1-5]$/, tire: /^t[1-5]$/ };
+const MAX_PRICE = 1000000, MAX_PER_SELLER = 10, MAX_ACTIVE = 500, MAX_RECORDS = 5000;
+const lots = new Map();
+
+try {
+  for (const l of JSON.parse(fs.readFileSync(MARKET_FILE, 'utf8'))) lots.set(l.id, l);
+} catch (e) {
+  /* файла ещё нет — это нормально; испорченный файл не затираем, а откладываем в сторону */
+  if (e.code !== 'ENOENT') {
+    console.error('Рынок: не удалось прочитать ' + MARKET_FILE + ': ' + e.message);
+    try { fs.renameSync(MARKET_FILE, MARKET_FILE + '.broken-' + Date.now()); } catch (_) {}
+  }
+}
+
+function saveLots() {
+  fs.writeFileSync(MARKET_FILE + '.tmp', JSON.stringify([...lots.values()]));
+  fs.renameSync(MARKET_FILE + '.tmp', MARKET_FILE);
+}
+
+function cleanSetup(m) {
+  const parts = {}, paint = {};
+  for (const [k, re] of Object.entries(PART_IDS)) {
+    const v = m.parts && m.parts[k];
+    if (typeof v === 'string' && re.test(v)) parts[k] = v;
+  }
+  for (const k of ['pl', 'ac', 'fork']) {
+    const v = m.paint && m.paint[k];
+    if (Number.isInteger(v) && v >= 0 && v <= 6) paint[k] = v;
+  }
+  for (const k of ['bar', 'grip', 'seat', 'rimc', 'spr', 'frm']) {
+    const v = m.paint && m.paint[k];
+    if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v)) paint[k] = v;
+  }
+  return { parts, paint };
+}
+
+const publicLot = (l, me) => ({ id: l.id, nick: l.nick, price: l.price, veh: l.veh, parts: l.parts, paint: l.paint, mine: l.seller === me });
+
+const marketOps = {
+  list(m, me) {
+    const all = [...lots.values()];
+    return {
+      ok: true,
+      list: all.filter(l => l.status === 'on').sort((a, b) => b.t - a.t).slice(0, 60)
+        .concat(all.filter(l => l.status === 'on' && l.seller === me))
+        .filter((l, i, a) => a.indexOf(l) === i)
+        .map(l => publicLot(l, me)),
+      due: all.filter(l => l.status === 'sold' && l.seller === me && !l.paid)
+        .map(l => ({ id: l.id, price: l.price, veh: l.veh }))
+    };
+  },
+
+  sell(m, me) {
+    if (typeof m.id !== 'string' || !/^[a-z0-9]{8,40}$/.test(m.id)) return { ok: false, error: 'bad' };
+    const old = lots.get(m.id);
+    if (old) return old.seller === me ? { ok: true } : { ok: false, error: 'bad' };
+    if (typeof m.nick !== 'string' || !NICK_RE.test(m.nick)) return { ok: false, error: 'bad_nick' };
+    if (!SELLABLE.has(m.veh)) return { ok: false, error: 'bad' };
+    if (!Number.isInteger(m.price) || m.price < 1 || m.price > MAX_PRICE) return { ok: false, error: 'bad_price' };
+
+    const active = [...lots.values()].filter(l => l.status === 'on');
+    if (active.length >= MAX_ACTIVE || active.filter(l => l.seller === me).length >= MAX_PER_SELLER) {
+      return { ok: false, error: 'limit' };
+    }
+    if (lots.size >= MAX_RECORDS) {
+      /* освобождаем место: снятые и уже оплаченные объявления, начиная со старых */
+      for (const [id, l] of lots) {
+        if (l.status === 'off' || (l.status === 'sold' && l.paid)) lots.delete(id);
+        if (lots.size < MAX_RECORDS * 0.8) break;
+      }
+      if (lots.size >= MAX_RECORDS) return { ok: false, error: 'limit' };
+    }
+    lots.set(m.id, { id: m.id, seller: me, nick: m.nick, price: m.price, veh: m.veh, ...cleanSetup(m), status: 'on', t: Date.now() });
+    saveLots();
+    return { ok: true };
+  },
+
+  buy(m, me) {
+    const l = lots.get(m.id);
+    if (!l) return { ok: false, error: 'gone' };
+    /* повторный запрос того же покупателя (ответ потерялся) получает ту же технику */
+    if (l.status === 'sold' && l.buyer === me) return { ok: true, item: publicLot(l, me) };
+    if (l.status !== 'on') return { ok: false, error: 'gone' };
+    if (l.seller === me) return { ok: false, error: 'own' };
+    if (m.price !== l.price) return { ok: false, error: 'gone' };
+    l.status = 'sold';
+    l.buyer = me;
+    saveLots();
+    return { ok: true, item: publicLot(l, me) };
+  },
+
+  cancel(m, me) {
+    const l = lots.get(m.id);
+    if (!l || l.seller !== me || l.status === 'sold') return { ok: false, error: 'gone' };
+    if (l.status === 'on') { l.status = 'off'; saveLots(); }
+    return { ok: true, item: publicLot(l, me) };
+  },
+
+  paid(m, me) {
+    for (const id of Array.isArray(m.ids) ? m.ids.slice(0, 100) : []) {
+      const l = lots.get(id);
+      if (l && l.seller === me && l.status === 'sold') l.paid = true;
+    }
+    saveLots();
+    return { ok: true };
+  }
+};
+
+function marketHandlers(socket) {
+  let windowStart = 0, count = 0;
+  for (const [name, op] of Object.entries(marketOps)) {
+    socket.on('market:' + name, (msg, ack) => {
+      if (typeof ack !== 'function') return;
+      const now = Date.now();
+      if (now - windowStart > 1000) { windowStart = now; count = 0; }
+      if (++count > 10) return ack({ ok: false, error: 'rate_limited' });
+      if (!msg || typeof msg.token !== 'string' || msg.token.length < 16 || msg.token.length > 80) {
+        return ack({ ok: false, error: 'bad' });
+      }
+      try {
+        ack(op(msg, crypto.createHash('sha256').update(msg.token).digest('hex')));
+      } catch (e) {
+        console.error('Рынок:', e.message);
+        ack({ ok: false, error: 'server' });
+      }
+    });
+  }
+}
+
 io.on('connection', socket => {
+  marketHandlers(socket);
 socket.data.room = null;
 
 const ip = clientIp(socket);
