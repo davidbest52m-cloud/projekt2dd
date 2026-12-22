@@ -20,7 +20,7 @@ const TRUST_PROXY = process.env.TRUST_PROXY ? process.env.TRUST_PROXY === '1' : 
 const GAME_FILE = path.resolve(__dirname, process.env.GAME_FILE || 'Game/index.html');
 
 const MAPS = new Set(['city', 'forest', 'desert', 'snow']);
-const VEHICLES = new Set(['old', 'kayo', 'sur', 'thor', 'rex', 'volt', 'g2', 'w01', 'w02', 'w04', 'bel', 'kf1']);
+const VEHICLES = new Set(['old', 'kayo', 'sur', 'thor', 'rex', 'volt', 'g2', 'w01', 'w02', 'w04', 'bel', 'bl2', 'kf1']);
 const PIT_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'cross', 'knick', 'noh', 'hand', 'dhand', 'saddle', 'seatbar']);
 const SCOOTER_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'noh', 'hand', 'dhand']);
 const SCOOTERS = new Set(['g2', 'kf1']);   /* электросамокаты: G2 и Kugoo F1 Pro */
@@ -215,7 +215,7 @@ return room;
 
 /* ===== б/у рынок: объявления хранятся в файле и переживают перезапуск сервера ===== */
 const MARKET_FILE = path.resolve(__dirname, process.env.MARKET_FILE || 'used-market.json');
-const SELLABLE = new Set(['w02', 'bel', 'g2', 'kf1']);
+const SELLABLE = new Set(['bl2', 'w02', 'bel', 'g2', 'kf1']);
 const PART_IDS = { motor: /^m([1-9]|10)$/, batt: /^b[1-5]$/, ctrl: /^c[1-5]$/, star: /^s[1-5]$/, tire: /^t[1-5]$/ };
 const MAX_PRICE = 1000000, MAX_PER_SELLER = 10, MAX_ACTIVE = 500, MAX_RECORDS = 5000;
 const lots = new Map();
