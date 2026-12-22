@@ -132,6 +132,14 @@ button:focus-visible{outline:3px solid #fff}
 .chip{height:40px;font-size:13px;padding:0 12px;border-radius:10px;background:#3a4152;box-shadow:0 3px 0 rgba(0,0,0,.45)}
 .chip.cur{background:var(--wheelie);color:var(--ink)}
 #shopClose{background:#3a4152;padding:0 28px;height:52px;margin-top:6px}
+#market{position:absolute;inset:0;z-index:6;background:#0d1019;padding:16px;overflow:auto;touch-action:pan-y}#market>div{max-width:420px;margin:0 auto;text-align:center}
+#market h2{font-size:26px;margin:0 0 4px}#mkBal{font-weight:800;font-size:18px;margin:0 0 10px}#mkInfo{font-size:12px;opacity:.8;margin:12px 0 8px}#mkSub{margin-bottom:8px}
+.mi{display:flex;align-items:center;gap:10px;text-align:left;background:#1d2332;border-radius:12px;padding:10px 12px;margin-bottom:8px;border:2px solid transparent}.mi.on{border-color:var(--wheelie)}
+.mi>div{flex:1;min-width:0}.mi b{display:block;font-size:14px}.mi small{display:block;font-size:12px;opacity:.75;margin-top:2px}
+.mi button{flex:0 0 104px;height:42px;padding:0 6px;font-size:13px;border-radius:10px;background:var(--gas);box-shadow:none}.mi button.sec{background:#3a4152}.mi button:disabled{opacity:.45}
+#ginfo #gmarket,#ginfo #gedit{display:block;width:100%;height:44px;margin-top:8px;padding:0;font-size:15px;border-radius:12px;background:#3a4152;box-shadow:none}#ginfo #gmarket{background:#2f6fdb}
+#market .mi canvas{position:static;display:block;flex:0 0 96px;width:96px;height:66px}.mkIn{margin-bottom:8px}.mi input{flex:0 0 90px;width:90px;height:42px;font-size:15px;padding:0 6px}
+#mkClose{background:#3a4152;padding:0 28px;height:48px;margin-top:6px}
 /* онлайн */
 #online{position:absolute;inset:0;z-index:7;display:flex;align-items:safe center;justify-content:center;background:rgba(10,12,18,.94);padding:16px;overflow:auto}
 #online>div{width:100%;max-width:420px;text-align:center;margin:auto}
@@ -211,7 +219,7 @@ button:focus-visible{outline:3px solid #fff}
 #app #play:active{transform:scale(.97)}
 #app .msec{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px}
 #app #menu .msec button{height:auto;width:auto;margin:0;padding:6px 0;background:none;box-shadow:none;border-radius:0;text-align:left;display:flex;align-items:center;gap:.5em;font:800 clamp(16px,3.4vmin,24px)/1.15 system-ui,sans-serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);opacity:0;animation:mIn .5s both}
-#app #menu .msec button:nth-child(1){animation-delay:.44s}#app #menu .msec button:nth-child(2){animation-delay:.5s}#app #menu .msec button:nth-child(3){animation-delay:.56s}#app #menu .msec button:nth-child(4){animation-delay:.62s}#app #menu .msec button:nth-child(5){animation-delay:.68s}#app #menu .msec button:nth-child(6){animation-delay:.74s}
+#app #menu .msec button:nth-child(1){animation-delay:.44s}#app #menu .msec button:nth-child(2){animation-delay:.5s}#app #menu .msec button:nth-child(3){animation-delay:.56s}#app #menu .msec button:nth-child(4){animation-delay:.62s}#app #menu .msec button:nth-child(5){animation-delay:.68s}#app #menu .msec button:nth-child(7){animation-delay:.8s}#app #menu .msec button:nth-child(6){animation-delay:.74s}
 #app #menu .msec button .i{opacity:.85;color:#ffd21a}
 #app #menu .msec button:active{color:#ffd21a;transform:translateX(4px)}
 #app #mcards{position:absolute;left:max(22px,env(safe-area-inset-left));right:max(22px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;overflow-x:auto;padding:4px 2px;scroll-snap-type:none;scrollbar-width:none;touch-action:pan-x;animation:mUp .6s .6s both}
@@ -264,7 +272,7 @@ button:focus-visible{outline:3px solid #fff}
   <button id="dayb"><svg class="i"><use href="#i-clip"/></svg> Задания</button>
   <button id="turnb">⇄ Разворот</button>
   <button id="gearb"><svg class="i"><use href="#i-cap"/></svg> Экипировка</button>
-  <button id="shopb"><svg class="i"><use href="#i-cart"/></svg> Магазин</button>
+  <button id="shopb"><svg class="i"><use href="#i-cart"/></svg> Маркет</button>
   <button id="setb"><svg class="i"><use href="#i-gear"/></svg> Настройки</button><button id="profb"><svg class="i"><use href="#i-user"/></svg> Профиль</button></div>
   <div class="tricks">
     <button data-t="one">Ванхенд</button><button data-t="saddle">Седло</button><button data-t="flam">Фламинго</button><button data-t="cross">Кросфут</button><button data-t="knick">Кникнок</button><button data-t="swap">Поменять</button><button data-t="hand">Хендраг</button><button data-t="seatbar">Нога на руле</button>
@@ -282,7 +290,7 @@ button:focus-visible{outline:3px solid #fff}
     <canvas id="mhero" hidden></canvas>
     <nav class="mlist">
       <button id="play"><svg class="i"><use href="#i-play"/></svg> ИГРАТЬ</button>
-      <div class="msec"><button id="menuShop"><svg class="i"><use href="#i-wrench"/></svg> Гараж</button><button id="menuGear"><svg class="i"><use href="#i-cap"/></svg> Экипировка</button><button id="menuDay"><svg class="i"><use href="#i-clip"/></svg> Задания</button><button id="menuProf"><svg class="i"><use href="#i-user"/></svg> Профиль</button><button id="menuSet"><svg class="i"><use href="#i-gear"/></svg> Настройки</button><button id="menuOnl" class="obtn"><svg class="i"><use href="#i-globe"/></svg> Онлайн</button></div>
+      <div class="msec"><button id="menuMarket"><svg class="i"><use href="#i-cart"/></svg> Маркетплейс</button><button id="menuShop"><svg class="i"><use href="#i-wrench"/></svg> Гараж</button><button id="menuGear"><svg class="i"><use href="#i-cap"/></svg> Экипировка</button><button id="menuDay"><svg class="i"><use href="#i-clip"/></svg> Задания</button><button id="menuProf"><svg class="i"><use href="#i-user"/></svg> Профиль</button><button id="menuSet"><svg class="i"><use href="#i-gear"/></svg> Настройки</button><button id="menuOnl" class="obtn"><svg class="i"><use href="#i-globe"/></svg> Онлайн</button></div>
     </nav>
     <div class="map-browse"><button class="browse-arrow" type="button" data-scroll="mcards" data-dir="-1" aria-label="Предыдущая карта">‹</button><div id="mcards"></div><button class="browse-arrow" type="button" data-scroll="mcards" data-dir="1" aria-label="Следующая карта">›</button></div>
     <div id="mplayer"><button id="mprev" aria-label="Предыдущий трек"><svg class="i"><use href="#i-prev"/></svg></button><div class="eq" id="meq"><i></i><i></i><i></i><i></i></div><div class="mt"><b id="mname"></b><small id="msub"></small></div><button id="mpp" aria-label="Играть или пауза"><svg class="i"><use href="#i-pause"/></svg></button><button id="mnext" aria-label="Следующий трек"><svg class="i" style="transform:scaleX(-1)"><use href="#i-prev"/></svg></button><input id="mvol" type="range" min="0" max="100" aria-label="Громкость музыки"></div>
@@ -315,6 +323,7 @@ button:focus-visible{outline:3px solid #fff}
   <div id="gear" hidden><div><h2><svg class="i"><use href="#i-cap"/></svg> Экипировка</h2><p id="gbal" style="font-weight:800"></p><canvas id="gpv"></canvas><div class="chips" id="gtabs"></div><div class="browse-row"><button class="browse-arrow" type="button" data-scroll="glist" data-dir="-1" aria-label="Предыдущая экипировка">‹</button><div id="glist"></div><button class="browse-arrow" type="button" data-scroll="glist" data-dir="1" aria-label="Следующая экипировка">›</button></div><button id="gbtn"></button><button id="gclose">Закрыть</button></div></div>
   <div id="combo"></div>
   <div id="daily" hidden><div><h2>Задания на сегодня</h2><p>Новые появятся завтра</p><div id="dlist"></div><button id="dclose">Закрыть</button></div></div>
+  <div id="market" hidden><div><h2><svg class="i"><use href="#i-cart"/></svg> Маркетплейс</h2><p id="mkBal"></p><div class="chips" id="mkTabs"></div><p id="mkInfo"></p><div class="chips" id="mkSub"></div><div id="mkList"></div><button id="mkClose">Закрыть</button></div></div>
   <div id="shop" hidden><div><h2><svg class="i"><use href="#i-wrench"/></svg> Гараж</h2><p id="bal" style="font-weight:800;font-size:18px"></p><canvas id="gcv"></canvas><div id="ginfo"></div><div class="browse-row"><button class="browse-arrow" type="button" data-scroll="cards" data-dir="-1" aria-label="Предыдущий питбайк">‹</button><div id="cards"></div><button class="browse-arrow" type="button" data-scroll="cards" data-dir="1" aria-label="Следующий питбайк">›</button></div><button id="shopClose">Выехать</button></div></div>
 </div>
 <script>
@@ -454,7 +463,7 @@ function update(dt){
     st.grip+=((gIn?1:0)-st.grip)*Math.min(1,dt*22);
     st.th=gas?1:0;
     st.br=bIn?1:0;
-    let acc=st.th*V.acc*(1-st.v/V.vmax)-st.br*7-(st.v>0?.4+st.v*.03:0);
+    let acc=st.th*V.acc*(1-st.v/V.vmax)-st.br*7-(st.v>0?(.4+st.v*.03)*(V.roll||1):0);
     if(!st.air)acc-=Math.sin(st.pitch)*5;      /* в горку тяжелее, с горки быстрее */
     const rev=bIn&&!gIn&&st.a<.05&&st.v<.15;      /* стоишь и жмёшь тормоз: задний ход */
     if(rev)st.v=Math.max(-2.5,st.v-4*dt);else if(st.v<0)st.v=Math.min(0,st.v+8*dt);else st.v=Math.max(0,st.v+acc*dt);
@@ -1421,16 +1430,17 @@ function saveMoney(){try{localStorage.setItem('pit_money',Math.floor(money));loc
 setInterval(()=>{saveMoney();saveProf()},1500);addEventListener('pagehide',()=>{saveMoney();saveProf()});
 if(!own.includes(v0)&&!tester)v0='w01';
 setVeh(v0);
-let gsel='w01',gedit=false,etab='u';
-const topKmh=v=>Math.round((v.acc-.4)/(v.acc/v.vmax+.03)*3.6);
+let gsel='w01',gedit=false;
+const topKmh=v=>{const r=v.roll||1;return Math.round((v.acc-.4*r)/(v.acc/v.vmax+.03*r)*3.6)};
 function gBike(){const c=$('gcv'),w=c.clientWidth,h=c.clientHeight;if(!w)return;const d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;
   const sv=[g,st,V,vid,R,RF,WB,POSE,tiltG];g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);vid=gsel;V=VEH[vid];R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;st=mkSt(false,POSE);
   const Z=Math.min(w/2.4,h/1.55);g.translate(w/2-WB*LEN*Z/2,h-12);g.scale(Z,-Z);g.translate(0,R);
   try{bike(false)}finally{[g,st,V,vid,R,RF,WB,POSE,tiltG]=sv}}
 function gShow(){const v=VEH[gsel],owned=own.includes(gsel),has=owned||tester,can=money>=v.pr,cur=gsel===vid;
   const row=(n,val,max,t)=>`<div class="st"><span>${n}</span><i><u style="width:${Math.round(val/max*100)}%"></u></i><em>${t}</em></div>`,all=Object.values(VEH);
-  $('ginfo').innerHTML=`<b>${v.n}</b><small>${v.d}</small>`+row('Скорость',topKmh(v),Math.max(...all.map(topKmh)),topKmh(v)+' км/ч')+row('Разгон',v.acc,10,(+v.acc).toFixed(1)+' м/с²')+row('Отрыв колеса',v.lift,1.2,Math.round(v.lift*100)+'%')+
-   `<div class="st"><span>Двигатель</span><i style="background:none"></i><em>${v.ev?I('bolt')+' '+(v.eng||'электро'):v.eng+' см³'}</em></div><button id="gbuy"${cur||(!has&&!can)?' disabled':''}>${cur?'Выбрано':has?'Выбрать':can?'Купить за $'+v.pr:'Нужно $'+v.pr}</button>`+(has?(gedit?edUI(gsel):'<button id="gedit">Редактировать</button>'):'');
+  $('ginfo').innerHTML=`<b>${v.n}</b><small>${v.d}</small>`+row('Скорость',topKmh(v),Math.max(...all.map(topKmh)),topKmh(v)+' км/ч')+row('Разгон',v.acc,Math.max(12,...all.map(x=>x.acc)),(+v.acc).toFixed(1)+' м/с²')+row('Отрыв колеса',v.lift,1.8,Math.round(v.lift*100)+'%')+
+   (has?`<small>${Object.keys(CATS).map(k=>CATS[k].n+': '+partOf(gsel,k).n).join(' · ')}</small>`:'')+
+   `<button id="gbuy"${cur?' disabled':''}>${cur?'Выбрано':has?'Выбрать':'Купить в маркетплейсе · $'+v.pr}</button>`+(has?'<button id="gmarket">Детали в маркете</button>'+(gedit?edUI(gsel):'<button id="gedit">Покрасить</button>'):'');
   for(const e of $('cards').children)e.classList.toggle('cur',e.dataset.v===gsel);gBike()}
 function shopUI(){$('bal').innerHTML=I('coin')+' $'+Math.floor(money)+(tester?' · режим тестера: всё бесплатно':'');
   $('cards').innerHTML=Object.keys(VEH).sort((a,b)=>VEH[a].pr-VEH[b].pr).map(id=>`<button class="gi" data-v="${id}"><span>${I(VEH[id].ic)}</span>${VEH[id].n}</button>`).join('');gsel=vid;const selected=$('cards').querySelector('[data-v="'+gsel+'"]');if(selected)selected.scrollIntoView({inline:'center',block:'nearest'})}
@@ -1442,7 +1452,7 @@ function openMainMenu(){if(fading)return;menuSub();menuOpen=true;shopOpen=true;s
 $('menub').addEventListener('click',e=>{e.currentTarget.blur();openMainMenu()});
 $('settingsGear').addEventListener('click',e=>{e.currentTarget.blur();openMainMenu()});
 $('menuShop').addEventListener('click',()=>{$('menu').hidden=true;menuOpen=false;openShop()});
-$('shopb').addEventListener('click',e=>{e.currentTarget.blur();openShop()});
+$('shopb').addEventListener('click',e=>{e.currentTarget.blur();openMarket()});
 $('shopClose').addEventListener('click',closeShop);
 let menuOpen=true,setOpen=false;shopOpen=true;
 function menuSub(){const e=$('msubtitle');if(e&&MAPS[mapId]&&VEH[vid])e.innerHTML='Едем на <b>'+VEH[vid].n+'</b> по карте <b>'+MAPS[mapId].n+'</b>'}
@@ -1474,11 +1484,11 @@ addEventListener('pointerup',stopLayoutDrag,{capture:true});addEventListener('po
 $('setb').addEventListener('click',e=>{e.currentTarget.blur();openSet()});
 $('menuSet').addEventListener('click',openSet);$('setClose').addEventListener('click',closeSet);
 $('tchips').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;timeMode=b.dataset.tm;if(timeMode==='auto')tp=.22;saveEnv();timeUI()});
-$('tester').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(!b)return;tester=b.dataset.ts==='1';try{localStorage.setItem('pit_tester',tester?'1':'0')}catch(e){}if(!tester&&!own.includes(vid)){setVeh('w01');reset()}testUI()});
+$('tester').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(!b)return;tester=b.dataset.ts==='1';try{localStorage.setItem('pit_tester',tester?'1':'0')}catch(e){}applyAll();if(!tester&&!own.includes(vid)){setVeh('w01');reset()}testUI()});
 mapUI();
 /* ---- ник и профиль ---- */
 let nickOpen=false,profOpen=false,nickEdit=false;
-function pause(){shopOpen=gearOpen||dayOpen||menuOpen||setOpen||profOpen||nickOpen||onlOpen||!$('shop').hidden;if(window.musicDuck)musicDuck()}
+function pause(){shopOpen=gearOpen||dayOpen||menuOpen||setOpen||profOpen||nickOpen||onlOpen||!$('shop').hidden||!$('market').hidden;if(window.musicDuck)musicDuck()}
 function nickErr(v){if(v.length<3)return'Минимум 3 символа';if(v.length>16)return'Максимум 16 символов';if(!NICK_RE.test(v))return'Только буквы, цифры и _ (без пробелов)';return''}
 function profBtn(){$('profb').innerHTML=I('user')+' ';$('profb').append(prof.nick||'Профиль');$('sNick').textContent=prof.nick}
 function profUI(){$('pNick').textContent=prof.nick||'—';$('pBal').textContent='$'+Math.floor(money);$('pVeh').textContent=own.length+' из '+Object.keys(VEH).length;$('pTr').textContent=prof.tricks;$('pEarn').textContent='$'+Math.floor(prof.earned)}
@@ -1499,9 +1509,9 @@ profBtn();if(!prof.nick)openNick(false);
 $('cards').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;gsel=b.dataset.v;gedit=false;gShow();b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
 $('ginfo').addEventListener('input',e=>{const p=e.target.closest('[data-pc]');if(p){paintX(gsel,p.dataset.pc,p.value);gBike()}});
 $('ginfo').addEventListener('change',e=>{if(e.target.closest('[data-pc]'))gShow()});
-$('ginfo').addEventListener('click',e=>{const ge=e.target.closest('#gedit,#gback,[data-tab],[data-px]');if(ge){if(ge.id==='gedit')gedit=true;else if(ge.id==='gback')gedit=false;else if(ge.dataset.tab)etab=ge.dataset.tab;else paintX(gsel,ge.dataset.px,ge.dataset.c||null);gShow();return}const up=e.target.closest('[data-up]');if(up){if(!up.disabled)buyUpg(gsel,up.dataset.up);return}const c=e.target.closest('[data-pk]');if(c){paint(gsel,c.dataset.pk,+c.dataset.i);gShow();return}const b=e.target.closest('#gbuy');if(!b||b.disabled)return;const id=gsel;if(!own.includes(id)&&!tester){if(money<VEH[id].pr)return;money-=VEH[id].pr;own.push(id);saveMoney()}setVeh(id);reset();$('bal').innerHTML=I('coin')+' $'+Math.floor(money);gShow()});
+$('ginfo').addEventListener('click',e=>{const ge=e.target.closest('#gedit,#gback,[data-px]');if(ge){if(ge.id==='gedit')gedit=true;else if(ge.id==='gback')gedit=false;else paintX(gsel,ge.dataset.px,ge.dataset.c||null);gShow();return}if(e.target.closest('#gmarket')){if(gsel!==vid){setVeh(gsel);reset();gShow()}openMarket('motor');return}const c=e.target.closest('[data-pk]');if(c){paint(gsel,c.dataset.pk,+c.dataset.i);gShow();return}const b=e.target.closest('#gbuy');if(!b||b.disabled)return;const id=gsel;if(!own.includes(id)&&!tester){openMarket('veh');return}setVeh(id);reset();$('bal').innerHTML=I('coin')+' $'+Math.floor(money);gShow()});
 addEventListener('resize',()=>{if(!$('shop').hidden)gBike()});
-addEventListener('keydown',e=>{if(e.code==='Escape'){if(gearOpen)closeGear();else if(dayOpen)closeDay();else if(onlOpen)closeOnl();else if(nickOpen)closeNick();else if(profOpen)closeProf();else if(setOpen)closeSet();else if(!$('shop').hidden)closeShop()}});
+addEventListener('keydown',e=>{if(e.code==='Escape'){if(!$('market').hidden)closeMarket();else if(gearOpen)closeGear();else if(dayOpen)closeDay();else if(onlOpen)closeOnl();else if(nickOpen)closeNick();else if(profOpen)closeProf();else if(setOpen)closeSet();else if(!$('shop').hidden)closeShop()}});
 
 /* ================= ОНЛАЙН (Socket.IO) =================
    Комнаты, лимит 5 игроков и все проверки — на сервере. Здесь: подключение, отправка своего состояния
@@ -1661,19 +1671,164 @@ function paintX(id,k,hex){const c=custom[id]||(custom[id]={});if(hex)c[k]=hex;el
 function paint(id,k,i){const c=custom[id]||(custom[id]={});if(i<0)delete c[k];else c[k]=i;applyPaint(id);try{localStorage.setItem('pit_custom',JSON.stringify(custom))}catch(e){}}
 function paintUI(id){const c=custom[id]||{};return Object.keys(PARTS).filter(k=>!(NOPART(id,k))).map(k=>`<div class="sw"><span>${PARTS[k]}</span><button data-pk="${k}" data-i="-1" class="${c[k]===undefined?'cur':''}" title="Заводской">↺</button>`+
   (k==='pl'?SHADES.map(a=>a[1]):COLS).map((col,i)=>`<button data-pk="${k}" data-i="${i}" class="${c[k]===i?'cur':''}" style="background:${col}" aria-label="цвет ${i+1}"></button>`).join('')+'</div>').join('')+Object.keys(XP).filter(k=>XOK(id,k)).map(k=>{const cur=c[k],lb=k==='seat'&&isSc(id)?'Дека':XP[k][0];return `<div class="sw"><span>${lb}</span><button data-px="${k}" data-c="" class="${cur?'':'cur'}" title="Заводской">↺</button>`+XSW.map(col=>`<button data-px="${k}" data-c="${col}" class="${cur===col?'cur':''}" style="background:${col}" aria-label="цвет"></button>`).join('')+`<input type="color" data-pc="${k}" value="${cur||'#888888'}"></div>`}).join('')}
-function edUI(id){return '<div class="ed"><div class="tabs"><button data-tab="u" class="'+(etab==='u'?'cur':'')+'">Прокачка</button><button data-tab="c" class="'+(etab==='c'?'cur':'')+'">Цвета</button></div>'+(etab==='u'?upgUI(id):'<div class="upg"><b>Раскраска</b></div>'+paintUI(id))+'<button id="gback">Готово</button></div>'}
+function edUI(id){return '<div class="ed"><div class="upg"><b>Раскраска</b></div>'+paintUI(id)+'<button id="gback">Готово</button></div>'}
 for(const id in VEH)applyPaint(id);
-/* ===== прокачка: мотор, батарея, контроллер (у каждого транспорта свои уровни 0–5) ===== */
-const UPG_MAX=5,UPG_K={m:{acc:.08,mult:1},b:{vmax:.05,mult:1.2},c:{lift:.04,mult:.8}};
-const upgName=(v,k)=>k==='m'?(v.ev?'Мотор':'Двигатель'):k==='b'?(v.ev?'Батарея':'Бак и топливо'):(v.ev?'Контроллер':'Карбюратор');
-let upg={};try{upg=JSON.parse(localStorage.getItem('pit_upg'))||{}}catch(e){}
-function applyUpg(id){const o=ORIG[id],v=VEH[id],u=upg[id]||{};v.acc=+(o.acc*(1+.08*(u.m||0))).toFixed(2);v.vmax=+(o.vmax*(1+.05*(u.b||0))).toFixed(2);v.lift=+(o.lift*(1+.04*(u.c||0))).toFixed(3)}
-for(const id in VEH)applyUpg(id);
-const upgCost=(id,k)=>{const l=(upg[id]||{})[k]||0;return Math.round((150+VEH[id].pr*.06)*(l+1)*UPG_K[k].mult/10)*10};
-function upgUI(id){const v=VEH[id],u=upg[id]||{};
-  return '<div class="upg"><b>Прокачка</b>'+['m','b','c'].map(k=>{const l=u[k]||0,max=l>=UPG_MAX,c=upgCost(id,k);
-    return `<div class="ur"><span>${upgName(v,k)}</span><i>${Array.from({length:UPG_MAX},(_,i)=>`<u class="${i<l?'on':''}"></u>`).join('')}</i><button data-up="${k}"${max||(!tester&&money<c)?' disabled':''}>${max?'Макс.':tester?'Бесплатно':'$'+c}</button></div>`}).join('')+'</div>'}
-function buyUpg(id,k){const u=upg[id]||(upg[id]={}),l=u[k]||0,c=upgCost(id,k);if(l>=UPG_MAX)return;if(!tester){if(money<c)return;money-=c}u[k]=l+1;applyUpg(id);saveMoney();try{localStorage.setItem('pit_upg',JSON.stringify(upg))}catch(e){}$('bal').innerHTML=I('coin')+' $'+Math.floor(money);gShow()}
+/* ===== детали из маркетплейса: a — разгон, v — макс. скорость, l — отрыв колеса (в %), r — сопротивление качению (в %) ===== */
+const pt=(n,pr,a,v,l,r)=>({n,pr,a:a||0,v:v||0,l:l||0,r:r||0});
+const STOCK=pt('Штатная деталь',0);
+const CATS={
+  motor:{n:'Мотор',t:'Моторы',items:{
+    m1:pt('QS 1500 Вт',600,6,2),m2:pt('MY1020 2000 Вт',1200,10,4),m3:pt('BLDC 3000 Вт',2200,15,6,2),m4:pt('QS 138 70H',3500,20,9,4),m5:pt('Mid Drive 4 кВт',5000,26,11,5),
+    m6:pt('QS 138 90H',7000,32,14,7),m7:pt('Race 8 кВт',9500,38,17,9),m8:pt('QS 165 12 кВт',13000,45,21,11),m9:pt('Turbo 15 кВт',18000,52,25,14),m10:pt('Hyper 20 кВт',26000,62,30,18)}},
+  batt:{n:'Батарея',t:'Батареи',items:{
+    b1:pt('60V 30Ah',800,3,6),b2:pt('72V 35Ah',2000,6,11),b3:pt('72V 50Ah Samsung',4500,9,17),b4:pt('84V 45Ah',8000,14,23),b5:pt('96V 60Ah Race',15000,20,32)}},
+  ctrl:{n:'Контроллер',t:'Контроллеры',items:{
+    c1:pt('Sabvoton 72100',700,4,0,5),c2:pt('Fardriver 72240',1800,7,2,9),c3:pt('Fardriver 72360',3800,11,3,14),c4:pt('Kelly KLS 96V',6500,15,5,18),c5:pt('Nucular 24F',11000,20,7,25)}},
+  star:{n:'Звёзды',t:'Звёзды',items:{
+    s1:pt('Большая задняя 58T',400,18,-10,8),s2:pt('Задняя 52T',400,9,-5,4),s3:pt('Задняя 44T',500,-6,9,-3),s4:pt('Трассовая 38T',700,-12,18,-6),s5:pt('CNC-набор',3000,7,7,3)}},
+  tire:{n:'Шины',t:'Шины',items:{
+    t1:pt('Кроссовые',500,4,0,6,8),t2:pt('Эндуро',900,6,0,4,0),t3:pt('Шоссейные слики',1200,0,4,0,-25),t4:pt('Супермото',2500,5,5,2,-18),t5:pt('Гоночные Pro',5500,9,8,7,-30)}}
+};
+let parts={own:[],eq:{}};try{const x=JSON.parse(localStorage.getItem('pit_parts'));if(x&&Array.isArray(x.own)&&x.eq)parts=x}catch(e){}
+const saveParts=()=>{try{localStorage.setItem('pit_parts',JSON.stringify(parts))}catch(e){}};
+const hasPart=(k,p)=>tester||parts.own.includes(k+':'+p);
+const partOf=(id,k)=>{const p=(parts.eq[id]||{})[k];return p&&CATS[k].items[p]&&hasPart(k,p)?CATS[k].items[p]:STOCK};
+function applyParts(id){const o=ORIG[id],v=VEH[id],s={a:0,v:0,l:0,r:0};for(const k in CATS){const q=partOf(id,k);for(const f in s)s[f]+=q[f]}
+  v.acc=+(o.acc*(1+s.a/100)).toFixed(2);v.vmax=+(o.vmax*(1+s.v/100)).toFixed(2);v.lift=+(o.lift*(1+s.l/100)).toFixed(3);v.roll=1+s.r/100}
+const applyAll=()=>{for(const id in VEH)applyParts(id)};
+applyAll();
+/* старую прокачку убрали: потраченные на неё деньги возвращаются на баланс */
+try{const u=JSON.parse(localStorage.getItem('pit_upg'));if(u){let back=0;const K={m:1,b:1.2,c:.8};
+  if(!tester)for(const id in u)if(VEH[id])for(const k in K)for(let l=0;l<Math.min(5,u[id][k]||0);l++)back+=Math.round((150+VEH[id].pr*.06)*(l+1)*K[k]/10)*10;
+  money+=back;saveMoney();localStorage.removeItem('pit_upg');if(back)setTimeout(()=>toast('Возврат за прокачку: +$'+back),800)}}catch(e){}
+
+/* ===== маркетплейс: здесь покупается всё ===== */
+let mkTab='veh',mkGear='h';
+const MK_TABS={veh:'Техника',motor:'Моторы',batt:'Батареи',ctrl:'Контроллеры',star:'Звёзды',tire:'Шины',gear:'Экипировка',used:'Б/У'};
+const fx=q=>[['Разгон',q.a],['Скорость',q.v],['Отрыв',q.l],['Качение',q.r]].filter(x=>x[1]).map(x=>x[0]+' '+(x[1]>0?'+':'')+x[1]+'%').join(' · ')||'Заводские характеристики';
+function mkRow(key,name,desc,pr,owned,on,onText,useText){
+  const can=money>=pr,dis=owned?on&&!onText.act:!can;
+  return `<div class="mi${on?' on':''}"><div><b>${name}</b><small>${desc}</small></div><button data-mk="${key}" class="${owned?'sec':''}"${dis?' disabled':''}>${owned?(on?onText.t:useText):'Купить $'+pr}</button></div>`}
+function marketUI(){
+  if(mkTab==='used'){usedUI();return}
+  $('mkBal').innerHTML=I('coin')+' $'+Math.floor(money)+(tester?' · режим тестера: всё бесплатно':'');
+  $('mkTabs').innerHTML=Object.keys(MK_TABS).map(k=>`<button class="chip${k===mkTab?' cur':''}" data-mt="${k}">${MK_TABS[k]}</button>`).join('');
+  $('mkSub').innerHTML=mkTab==='gear'?Object.keys(GN).map(k=>`<button class="chip${k===mkGear?' cur':''}" data-mgt="${k}">${GN[k]}</button>`).join(''):'';
+  let info='',html='';
+  if(mkTab==='veh'){info='Купленная техника появляется в гараже';
+    html=Object.keys(VEH).sort((a,b)=>VEH[a].pr-VEH[b].pr).map(id=>{const v=VEH[id];return mkRow(id,v.n,v.d,v.pr,tester||own.includes(id),id===vid,{t:'Выбрано'},'Выбрать')}).join('')}
+  else if(mkTab==='gear'){const T=GT[mkGear];info='Купленное можно менять в разделе «Экипировка»';
+    html=Object.keys(T).map(k=>mkRow(k,T[k].n,GN[mkGear],T[k].pr,gOwned(mkGear,k),gearEq[mkGear]===k,{t:'Надето'},'Надеть')).join('')}
+  else{const C=CATS[mkTab],cur=partOf(vid,mkTab),v=VEH[vid];info=`Установка на <b>${v.n}</b>: ${topKmh(v)} км/ч, разгон ${(+v.acc).toFixed(1)} м/с². Купленная деталь подходит ко всей технике.`;
+    html=Object.keys(C.items).map(k=>{const q=C.items[k];return mkRow(k,q.n,fx(q),q.pr,hasPart(mkTab,k),cur===q,{t:'Снять',act:1},'Поставить')}).join('')}
+  $('mkInfo').innerHTML=info;$('mkList').innerHTML=html}
+function openMarket(tab){if(tab)mkTab=tab;if(mkTab==='used')setTimeout(usedSync,0);shopOpen=true;setG(false);setB(false);$('market').hidden=false;marketUI();$('market').scrollTop=0}
+function closeMarket(){$('market').hidden=true;if(!$('shop').hidden){shopUI();gShow()}pause()}
+function mkAct(key){
+  const pay=pr=>{if(tester)return true;if(money<pr)return false;money-=pr;return true};
+  if(mkTab==='veh'){if(!tester&&!own.includes(key)){if(usedListed().includes(key)){toast('Эта модель выставлена на Б/У — сначала сними объявление');return}if(!pay(VEH[key].pr))return;own.push(key);toast('Куплено: '+VEH[key].n)}else{setVeh(key);reset();gsel=key}}
+  else if(mkTab==='gear'){if(!gOwned(mkGear,key)){if(!pay(GT[mkGear][key].pr))return;gearOwn.push(mkGear+':'+key)}gearEq[mkGear]=key;gpick={...gearEq};useGear(gearEq);saveGear()}
+  else{const q=CATS[mkTab].items[key],tag=mkTab+':'+key,eq=parts.eq[vid]||(parts.eq[vid]={});
+    if(!hasPart(mkTab,key)){if(!pay(q.pr))return;parts.own.push(tag);eq[mkTab]=key;toast('Куплено и установлено: '+q.n)}
+    else if(eq[mkTab]===key)delete eq[mkTab];else eq[mkTab]=key;
+    applyParts(vid);saveParts()}
+  saveMoney();marketUI()}
+$('mkTabs').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(b){mkTab=b.dataset.mt;marketUI();if(mkTab==='used')usedSync()}});
+$('mkSub').addEventListener('click',e=>{const b=e.target.closest('[data-mgt]');if(b){mkGear=b.dataset.mgt;marketUI()}});
+$('mkList').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(b&&!b.disabled&&mkTab!=='used')mkAct(b.dataset.mk)});
+$('mkClose').addEventListener('click',closeMarket);
+$('menuMarket').addEventListener('click',()=>openMarket());
+
+/* ===== б/у рынок: технику со всеми деталями и покраской продают и покупают игроки (через сервер игры) ===== */
+const SELLABLE=['w02','bel','g2','kf1'],USED_MAX=1000000;
+const lsGet=(k,d)=>{try{const x=JSON.parse(localStorage.getItem(k));return x==null?d:x}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+/* секрет игрока: по нему сервер узнаёт свои объявления и кому отдать деньги */
+const usedToken=(()=>{let t=lsGet('pit_token',null);if(!t){t=rnd();lsSet('pit_token',t)}return t})();
+const usedListed=()=>Object.values(lsGet('pit_used_mine',{}));
+let usedView='buy',usedLots=[],usedErr='',usedBusy=false,usedLoaded=false;
+const USED_ERR={gone:'Это объявление уже недоступно',own:'Это твоё объявление',limit:'Слишком много объявлений',bad_price:'Неверная цена',bad_nick:'Некорректный ник — измени его в профиле',rate_limited:'Слишком часто, подожди секунду'};
+function cleanLot(l){if(!l||!SELLABLE.includes(l.veh))return null;const parts_={},paint_={};
+  for(const k in CATS){const p=l.parts&&l.parts[k];if(typeof p==='string'&&Object.prototype.hasOwnProperty.call(CATS[k].items,p))parts_[k]=p}
+  for(const k of ['pl','ac','fork']){const v=l.paint&&l.paint[k];if(Number.isInteger(v)&&v>=0&&v<7)paint_[k]=v}
+  for(const k in XP){const v=l.paint&&l.paint[k];if(typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))paint_[k]=v}
+  return{id:String(l.id).replace(/[^a-z0-9]/g,''),veh:l.veh,parts:parts_,paint:paint_,price:Math.min(USED_MAX,Math.max(1,Math.floor(+l.price)||1)),nick:NICK_RE.test(l.nick)?l.nick:'Игрок',mine:!!l.mine}}
+async function usedCall(ev,msg){const s=await netConnect(srvUrl());
+  return new Promise((ok,no)=>s.timeout(7000).emit('market:'+ev,{...msg,token:usedToken},(err,r)=>err?no(new Error('Сервер не отвечает. Обнови server.js и перезапусти его.')):ok(r)))}
+function usedSave(){saveMoney();saveParts();lsSet('pit_custom',custom)}
+/* отдать технику (продажа) и получить технику (покупка или снятие объявления) */
+function giveAway(l){own=own.filter(i=>i!==l.veh);delete parts.eq[l.veh];
+  for(const k in l.parts){parts.own=parts.own.filter(t=>t!==k+':'+l.parts[k]);for(const id in parts.eq)if(parts.eq[id][k]===l.parts[k])delete parts.eq[id][k]}
+  delete custom[l.veh];applyPaint(l.veh);applyAll();if(vid===l.veh){setVeh('w01');reset()}gsel=vid;usedSave()}
+function receive(l){if(!own.includes(l.veh))own.push(l.veh);for(const k in l.parts){const t=k+':'+l.parts[k];if(!parts.own.includes(t))parts.own.push(t)}
+  parts.eq[l.veh]={...l.parts};custom[l.veh]={...l.paint};applyPaint(l.veh);applyAll();if(vid===l.veh){setVeh(l.veh);reset()}usedSave()}
+/* незавершённая операция хранится до ответа сервера: если связь оборвалась, она повторится и ничего не пропадёт */
+async function usedFinish(){const p=lsGet('pit_used_pending',null);if(!p)return;
+  const r=await usedCall(p.op,p.op==='sell'?p.lot:{id:p.lot.id,price:p.lot.price});
+  if(!r.ok){if(r.error!=='rate_limited'&&r.error!=='server')lsSet('pit_used_pending',null);throw new Error(USED_ERR[r.error]||'Сервер отклонил операцию')}
+  const mine=lsGet('pit_used_mine',{});
+  if(p.op==='sell'){giveAway(p.lot);mine[p.lot.id]=p.lot.veh;toast('Объявление выставлено')}
+  else if(p.op==='buy'){const l=cleanLot(r.item);money=Math.max(0,money-p.lot.price);receive(l);toast('Куплено: '+VEH[l.veh].n+'. Она в гараже')}
+  else{receive(cleanLot(r.item));delete mine[p.lot.id];toast('Снято с продажи, техника в гараже')}
+  lsSet('pit_used_mine',mine);lsSet('pit_used_pending',null)}
+async function usedRefresh(){const r=await usedCall('list',{});if(!r.ok)throw new Error(USED_ERR[r.error]||'Ошибка сервера');
+  usedLots=r.list.map(cleanLot).filter(Boolean);
+  const mine={};for(const l of usedLots)if(l.mine)mine[l.id]=l.veh;lsSet('pit_used_mine',mine);
+  const due=r.due||[];if(due.length){const paid=lsGet('pit_used_paid',[]);let sum=0;
+    for(const d of due)if(!paid.includes(d.id)){sum+=Math.min(USED_MAX,Math.max(0,Math.floor(+d.price)||0));paid.push(d.id)}
+    money+=sum;saveMoney();lsSet('pit_used_paid',paid.slice(-300));if(sum)toast('Твою технику купили! +$'+sum);
+    await usedCall('paid',{ids:due.map(d=>d.id)})}
+  usedLoaded=true}
+/* все обращения к серверу идут по очереди, чтобы двойное нажатие не продало и не купило дважды */
+async function usedRun(job){if(usedBusy)return;usedBusy=true;usedErr='';usedUI();
+  try{await usedFinish();if(job)await job();await usedRefresh()}
+  catch(e){usedErr=e.message;try{await usedRefresh()}catch(x){}}
+  usedBusy=false;if(mkTab==='used'&&!$('market').hidden)usedUI()}
+const usedSync=()=>usedRun();
+const usedStart=(op,lot)=>usedRun(async()=>{lsSet('pit_used_pending',{op,lot});await usedFinish()});
+function lotText(l){const o=ORIG[l.veh],s={a:0,v:0,l:0,r:0};for(const k in l.parts){const q=CATS[k].items[l.parts[k]];for(const f in s)s[f]+=q[f]}
+  const v={acc:o.acc*(1+s.a/100),vmax:o.vmax*(1+s.v/100),roll:1+s.r/100};
+  return topKmh(v)+' км/ч · разгон '+v.acc.toFixed(1)+'<br>'+(Object.keys(l.parts).map(k=>CATS[k].items[l.parts[k]].n).join(', ')||'без доработок')}
+function lotPic(c,l){const d=Math.min(devicePixelRatio||1,2),w=96,h=66;c.width=w*d;c.height=h*d;
+  const sv=[g,st,V,vid,R,RF,WB,POSE,tiltG],old=custom[l.veh];
+  try{custom[l.veh]={...l.paint};applyPaint(l.veh);g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);vid=l.veh;V=VEH[vid];R=V.R;RF=V.RF;WB=V.WB;POSE=POSES[vid]||POSE_K;st=mkSt(false,POSE);
+    const Z=Math.min(w/2.2,h/1.45);g.translate(w/2-WB*LEN*Z/2,h-6);g.scale(Z,-Z);g.translate(0,R);bike(false)}
+  finally{[g,st,V,vid,R,RF,WB,POSE,tiltG]=sv;if(old)custom[l.veh]=old;else delete custom[l.veh];applyPaint(l.veh)}}
+const myLot=id=>({veh:id,parts:Object.fromEntries(Object.keys(CATS).map(k=>[k,(parts.eq[id]||{})[k]]).filter(([k,p])=>p&&partOf(id,k)!==STOCK)),paint:{...(custom[id]||{})}});
+function usedUI(){if(mkTab!=='used')return;
+  $('mkBal').innerHTML=I('coin')+' $'+Math.floor(money);
+  $('mkTabs').innerHTML=Object.keys(MK_TABS).map(k=>`<button class="chip${k===mkTab?' cur':''}" data-mt="${k}">${MK_TABS[k]}</button>`).join('');
+  $('mkSub').innerHTML=[['buy','Объявления'],['sell','Продать'],['mine','Мои']].map(([k,n])=>`<button class="chip${k===usedView?' cur':''}" data-uv="${k}">${n}</button>`).join('');
+  $('mkInfo').textContent=usedBusy?'Связываюсь с сервером…':usedErr||(tester?'В режиме тестера покупать и продавать нельзя':usedView==='sell'?'Техника уходит вместе с установленными деталями и покраской. Wish 01 не продаётся.':usedView==='mine'?'Деньги за проданное придут, когда откроешь этот раздел':'Техника других игроков');
+  const lots=[];let html='';
+  const row=(l,extra,btn)=>{lots.push(l);return `<div class="mi"><canvas></canvas><div><b>${VEH[l.veh].n}</b><small>${extra}${lotText(l)}</small></div>${btn}</div>`};
+  const off=usedBusy||tester?' disabled':'';
+  if(usedView==='sell'){const can=own.filter(i=>SELLABLE.includes(i));
+    html=can.map(id=>row({id,...myLot(id)},'',`<div style="flex:0 0 90px"><input class="inp" data-pr="${id}" type="number" inputmode="numeric" min="1" max="${USED_MAX}" value="${VEH[id].pr}" aria-label="Цена"><button data-sell="${id}"${off} style="width:100%;margin-top:6px">Продать</button></div>`)).join('')||'<p>Пока нечего продавать: купи технику в разделе «Техника».</p>'}
+  else{const mine=usedView==='mine';
+    html=usedLots.filter(l=>l.mine===mine).map(l=>{const have=!mine&&own.includes(l.veh);
+      return row(l,(mine?'':'Продавец: '+l.nick+'<br>'),mine?`<button class="sec" data-off="${l.id}"${off}>Снять<br>$${l.price}</button>`:`<button data-buy="${l.id}"${off||(have||money<l.price?' disabled':'')}>${have?'Уже есть':'Купить $'+l.price}</button>`)}).join('')||(usedLoaded&&!usedErr?'<p>Объявлений пока нет</p>':'')}
+  html+=`<input class="inp mkIn" id="usedSrv" aria-label="Адрес сервера" placeholder="Адрес сервера"><button class="chip" data-reload="1">Обновить</button>`;
+  $('mkList').innerHTML=html;$('usedSrv').value=srvUrl();
+  [...$('mkList').querySelectorAll('canvas')].forEach((c,i)=>lotPic(c,lots[i]))}
+$('mkSub').addEventListener('click',e=>{const b=e.target.closest('[data-uv]');if(b){usedView=b.dataset.uv;usedUI();usedSync()}});
+for(const ev of ['keydown','keyup'])$('mkList').addEventListener(ev,e=>{if(e.target.tagName==='INPUT')e.stopPropagation()});
+$('mkList').addEventListener('change',e=>{if(e.target.id==='usedSrv'){try{localStorage.setItem('pit_server',e.target.value.trim().replace(/\/+$/,''))}catch(x){}if(sock){sock.close();sock=null;if(room)leaveLocal()}usedLots=[];usedLoaded=false;usedSync()}});
+$('mkList').addEventListener('click',e=>{const b=e.target.closest('button');if(mkTab!=='used'||!b||b.disabled)return;
+  if(b.dataset.reload)return usedSync();
+  if(b.dataset.sell){const id=b.dataset.sell,price=Math.floor(+$('mkList').querySelector(`[data-pr="${id}"]`).value);
+    if(!(price>=1&&price<=USED_MAX)){toast('Цена от $1 до $'+USED_MAX);return}
+    if(!prof.nick){openNick(false);return}
+    const l=myLot(id),names=Object.keys(l.parts).map(k=>CATS[k].items[l.parts[k]].n);
+    if(!confirm('Выставить '+VEH[id].n+' за $'+price+'?'+(names.length?'\nВместе с ней уйдут: '+names.join(', ')+'. С другой техники эти детали тоже снимутся.':'')))return;
+    return usedStart('sell',{...l,id:rnd(),price,nick:prof.nick})}
+  const id=b.dataset.buy||b.dataset.off,l=usedLots.find(x=>x.id===id);if(!l)return;
+  if(b.dataset.buy){if(money<l.price||own.includes(l.veh)||!confirm('Купить '+VEH[l.veh].n+' за $'+l.price+'?'))return;return usedStart('buy',l)}
+  if(own.includes(l.veh)){toast('У тебя уже есть такая модель, снять нельзя');return}
+  return usedStart('cancel',l)});
+/* при запуске забираем деньги за проданное */
+setTimeout(()=>{if(Object.keys(lsGet('pit_used_mine',{})).length||lsGet('pit_used_pending',null))usedRun()},1500);
 let zoom=1,dir=1;try{zoom=Math.min(1.5,Math.max(.6,+localStorage.getItem('pit_zoom')||1))}catch(e){}
 $('zoom').value=Math.round(zoom*100);$('zoomv').textContent=$('zoom').value+'%';
 $('zoom').addEventListener('input',e=>{zoom=e.target.value/100;$('zoomv').textContent=e.target.value+'%';try{localStorage.setItem('pit_zoom',zoom)}catch(x){}});
@@ -1724,13 +1879,13 @@ function gearUI(){const T=GT[gtab],id=gpick[gtab],it=T[id],own=gOwned(gtab,id),e
   $('gbal').innerHTML=I('coin')+' $'+Math.floor(money);
   $('gtabs').innerHTML=Object.keys(GN).map(k=>[k,GN[k]]).map(([k,n])=>`<button class="chip${k===gtab?' cur':''}" data-gt="${k}">${n}</button>`).join('');
   $('glist').innerHTML=Object.keys(T).map(k=>{const q=T[k],col=gtab==='h'?q.w:gtab==='s'?q.j1:(q.c||'#555a66');return `<button class="gi${k===id?' cur':''}" data-gi="${k}"><i style="background:${col}"></i>${q.n}<br><small>${gOwned(gtab,k)?'есть':'$'+q.pr}</small></button>`}).join('');
-  const selected=$('glist').querySelector('[data-gi="'+id+'"]');if(selected)selected.scrollIntoView({inline:'center',block:'nearest'});const b=$('gbtn');b.textContent=eq?'Надето':own?'Надеть':can?'Купить за $'+it.pr:'Нужно $'+it.pr;b.disabled=eq||(!own&&!can);gearPreview()}
+  const selected=$('glist').querySelector('[data-gi="'+id+'"]');if(selected)selected.scrollIntoView({inline:'center',block:'nearest'});const b=$('gbtn');b.textContent=eq?'Надето':own?'Надеть':'Купить в маркетплейсе · $'+it.pr;b.disabled=eq;gearPreview()}
 function openGear(){gearOpen=true;shopOpen=true;setG(false);setB(false);gpick={...gearEq};gearUI();$('gear').hidden=false;gearUI()}
 function closeGear(){gearOpen=false;$('gear').hidden=true;pause()}
 $('gearb').addEventListener('click',e=>{e.currentTarget.blur();openGear()});$('menuGear').addEventListener('click',openGear);$('gclose').addEventListener('click',closeGear);
 $('gtabs').addEventListener('click',e=>{const b=e.target.closest('[data-gt]');if(b){gtab=b.dataset.gt;gearUI()}});
 $('glist').addEventListener('click',e=>{const b=e.target.closest('[data-gi]');if(b){gpick[gtab]=b.dataset.gi;gearUI()}});
-$('gbtn').addEventListener('click',()=>{const T=GT[gtab],id=gpick[gtab];if(!gOwned(gtab,id)){if(money<T[id].pr)return;money-=T[id].pr;gearOwn.push(gtab+':'+id);saveMoney()}gearEq[gtab]=id;useGear(gearEq);saveGear();gearUI()});
+$('gbtn').addEventListener('click',()=>{const T=GT[gtab],id=gpick[gtab];if(!gOwned(gtab,id)){mkGear=gtab;closeGear();openMarket('gear');return}gearEq[gtab]=id;useGear(gearEq);saveGear();gearUI()});
 addEventListener('resize',()=>{if(gearOpen)gearPreview()});
 /* ===== лес: трамплины и неровная дорога (единицы — метры байка) ===== */
 const PER=64;
