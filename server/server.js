@@ -1,7 +1,7 @@
 'use strict';
 /* Сервер «Питбайк вилли»: Node.js + Socket.IO.
 Синхронизация совпадает с проект1_с_перелистыванием.html.
-Клиент отправляет состояние 20 раз/с, сервер рассылает снимок комнаты каждые 50 мс. */
+Клиент отправляет состояние 20 раз/с, сервер сразу пересылает его остальным в комнате. */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -10,7 +10,8 @@ const { Server } = require('socket.io');
 
 const PORT = process.env.PORT !== undefined ? +process.env.PORT : 3000;
 const MAX_PLAYERS = 5;
-const TICK_MS = 50;
+const MIN_STATE_MS = 15;   /* защита от спама; пакеты, пришедшие пачкой после задержки сети, не теряются зря */
+const MAX_BACKLOG = 16;    /* если у игрока столько пакетов ещё не ушло, новые позиции ему пропускаем */
 const envInt = (k, d) => { const v = parseInt(process.env[k], 10); return Number.isFinite(v) && v >= 0 ? v : d; };
 const MAX_CONN_PER_IP = envInt('MAX_CONN_PER_IP', 10);
 const MAX_ROOMS = envInt('MAX_ROOMS', 200);
@@ -188,7 +189,6 @@ room.players.set(socket.id, {
 sid: socket.id,
 nick,
 vehicle: hello.vehicle,
-state: null,
 last: 0
 });
 
@@ -206,8 +206,7 @@ const room = {
 code: genCode(),
 type,
 map,
-players: new Map(),
-dirty: false
+players: new Map()
 };
 rooms.set(room.code, room);
 return room;
@@ -345,6 +344,16 @@ function marketHandlers(socket) {
   }
 }
 
+/* позиция уходит остальным сразу, без ожидания общего тика и без повторной отправки старых данных */
+function relay(room, from, state) {
+  const msg = { p: [{ i: from, ...state }] };
+  for (const sid of room.players.keys()) {
+    if (sid === from) continue;
+    const peer = io.sockets.sockets.get(sid);
+    if (peer && peer.conn.writeBuffer.length < MAX_BACKLOG) peer.emit('snap', msg);
+  }
+}
+
 io.on('connection', socket => {
   marketHandlers(socket);
 socket.data.room = null;
@@ -430,13 +439,13 @@ const p = room && room.players.get(socket.id);
 if (!p || !s || typeof s !== 'object') return;
 
 const now = Date.now();
-if (now - p.last < 25) return;
+if (now - p.last < MIN_STATE_MS) return;
 p.last = now;
 
 const vh = VEHICLES.has(s.vh) ? s.vh : p.vehicle;
 const allowedTricks = SCOOTERS.has(vh) ? SCOOTER_TRICKS : PIT_TRICKS;
 
-p.state = {
+const state = {
   x: num(s.x, -1e7, 1e7),
   v: num(s.v, -10, 80),
   a: num(s.a, -0.5, 3.3),
@@ -466,7 +475,7 @@ p.state = {
   g: cleanGear(s.g)
 };
 
-room.dirty = true;
+relay(room, socket.id, state);
 
 if (vh !== p.vehicle) {
   p.vehicle = vh;
@@ -483,22 +492,6 @@ if (n > 0) connsByIp.set(ip, n);
 else connsByIp.delete(ip);
 });
 });
-
-setInterval(() => {
-for (const room of rooms.values()) {
-if (!room.dirty) continue;
-
-
-room.dirty = false;
-
-const p = [];
-for (const pl of room.players.values()) {
-  if (pl.state) p.push({ i: pl.sid, ...pl.state });
-}
-
-io.to(room.code).volatile.emit('snap', { p });
-}
-}, TICK_MS);
 
 server.listen(PORT, '0.0.0.0', () => {
 console.log(`Питбайк вилли: сервер запущен на порту ${server.address().port}`);
