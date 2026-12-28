@@ -240,7 +240,7 @@ function cleanSetup(m) {
     const v = m.parts && m.parts[k];
     if (typeof v === 'string' && re.test(v)) parts[k] = v;
   }
-  for (const k of ['pl', 'ac', 'fork']) {
+  for (const k of ['pl', 'ac', 'fork', 'bg', 'sw']) {
     const v = m.paint && m.paint[k];
     if (Number.isInteger(v) && v >= 0 && v <= 6) paint[k] = v;
   }
@@ -463,6 +463,10 @@ const state = {
 
   // ВАЖНО: oh передаёт состояние дополнительной руки/ванхенда; раньше сервер его отбрасывал.
   oh: s.oh ? 1 : 0,
+  fm: s.fm ? 1 : 0,   /* перевёрнутый маятник */
+  fd: s.fd ? 1 : 0,   /* фламинго: нога перед стойкой */
+  hg: s.hg ? 1 : 0,   /* хендраг в приседе */
+  bg: Number.isInteger(s.bg) && s.bg >= 0 && s.bg <= 6 ? s.bg : -1,   /* цвет бугеля */
   h: num(s.h, 0, 8),
   fk: s.fk ? 1 : 0,
   au: [0, 1, 2, 3, 4, 5].map(i => num(Array.isArray(s.au) ? s.au[i] : 0, 0, 3)),
