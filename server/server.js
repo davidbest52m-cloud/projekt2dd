@@ -21,16 +21,16 @@ const TRUST_PROXY = process.env.TRUST_PROXY ? process.env.TRUST_PROXY === '1' : 
 const GAME_FILE = path.resolve(__dirname, process.env.GAME_FILE || 'Game/index.html');
 
 const MAPS = new Set(['skate', 'city', 'forest', 'desert', 'snow']);
-const VEHICLES = new Set(['old', 'kayo', 'sur', 'thor', 'rex', 'volt', 'g2', 'w01', 'w02', 'w04', 'bel', 'bl2', 'kf1', 'st1', 'st2']);
+const VEHICLES = new Set(['old', 'kayo', 'sur', 'thor', 'rex', 'volt', 'g2', 'w01', 'w02', 'w04', 'bel', 'bl2', 'kf1', 'st1', 'st2', 'g4', 'kmax', 'f3pm', 'f3p', 'm4p']);
 const PIT_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'cross', 'knick', 'noh', 'hand', 'dhand', 'saddle', 'seatbar']);
 const SCOOTER_TRICKS = new Set(['sit', 'one', 'stand', 'flam', 'noh', 'hand', 'dhand']);
-const SCOOTERS = new Set(['g2', 'kf1', 'st1', 'st2']);   /* электросамокаты: G2 и Kugoo F1 Pro */
+const SCOOTERS = new Set(['g2', 'kf1', 'st1', 'st2', 'g4', 'kmax', 'f3pm', 'f3p', 'm4p']);   /* все самокаты */
 const GEAR_IDS = [
-new Set(['cross', 'blue', 'road', 'retro', 'neon', 'gold', 'city', 'skate', 'velo', 'hard', 'pink']),
-new Set(['red', 'blue', 'green', 'black', 'white', 'neon', 'gold']),
+new Set(['cross', 'blue', 'road', 'retro', 'neon', 'gold', 'city', 'skate', 'velo', 'hard', 'pink', 'street']),
+new Set(['red', 'blue', 'green', 'black', 'white', 'neon', 'gold', 'street']),
 new Set(['none', 'white', 'black', 'red', 'blue', 'yellow', 'green']),
-new Set(['none', 'jeans', 'black', 'khaki', 'red', 'white']),
-new Set(['none', 'white', 'black', 'red', 'neon', 'gold'])
+new Set(['none', 'jeans', 'black', 'khaki', 'red', 'white', 'street']),
+new Set(['none', 'white', 'black', 'red', 'neon', 'gold', 'street'])
 ];
 const GEAR_DEF = ['cross', 'red', 'none', 'none', 'none'];
 const cleanGear = g => GEAR_DEF.map((d, i) => Array.isArray(g) && typeof g[i] === 'string' && GEAR_IDS[i].has(g[i]) ? g[i] : d);
@@ -214,7 +214,7 @@ return room;
 
 /* ===== б/у рынок: объявления хранятся в файле и переживают перезапуск сервера ===== */
 const MARKET_FILE = path.resolve(__dirname, process.env.MARKET_FILE || 'used-market.json');
-const SELLABLE = new Set(['st1', 'st2', 'bl2', 'w02', 'bel', 'g2', 'kf1']);
+const SELLABLE = new Set(['st1', 'st2', 'bl2', 'w02', 'bel', 'g2', 'kf1', 'g4', 'kmax', 'f3pm', 'f3p', 'm4p']);
 const PART_IDS = { motor: /^m([1-9]|10)$/, batt: /^b[1-5]$/, ctrl: /^c[1-5]$/, star: /^s[1-5]$/, tire: /^t[1-5]$/ };
 const MAX_PRICE = 1000000, MAX_PER_SELLER = 10, MAX_ACTIVE = 500, MAX_RECORDS = 5000;
 const lots = new Map();
