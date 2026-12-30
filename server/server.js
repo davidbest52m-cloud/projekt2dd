@@ -12,6 +12,7 @@ const { findGameFile } = require('./gamefile');
 
 const PORT = process.env.PORT !== undefined ? +process.env.PORT : 3000;
 const MAX_PLAYERS = 5;
+const MAX_LISTED = 50;     /* сколько открытых комнат отдаём в список */
 const MIN_STATE_MS = 15;   /* защита от спама; пакеты, пришедшие пачкой после задержки сети, не теряются зря */
 const MAX_BACKLOG = 16;    /* если у игрока столько пакетов ещё не ушло, новые позиции ему пропускаем */
 const envInt = (k, d) => { const v = parseInt(process.env[k], 10); return Number.isFinite(v) && v >= 0 ? v : d; };
@@ -368,6 +369,31 @@ socket.data.room = null;
 const ip = clientIp(socket);
 connsByIp.set(ip, (connsByIp.get(ip) || 0) + 1);
 
+/* список открытых комнат для лобби; закрытые сюда не попадают */
+socket.on('room:list', ack => {
+if (typeof ack !== 'function') return;
+const now = Date.now();
+if (now - (socket.data.listAt || 0) < 300) return ack({ ok: false, error: 'rate_limited' });
+socket.data.listAt = now;
+
+const list = [...rooms.values()]
+.filter(r => r.type === 'public' && r.players.size > 0)
+.sort((a, b) =>
+(a.players.size >= MAX_PLAYERS) - (b.players.size >= MAX_PLAYERS) ||
+b.players.size - a.players.size
+)
+.slice(0, MAX_LISTED)
+.map(r => ({
+code: r.code,
+map: r.map,
+host: r.players.values().next().value.nick,
+players: r.players.size,
+max: MAX_PLAYERS
+}));
+
+ack({ ok: true, list });
+});
+
 socket.on('room:public', (msg, ack) => {
 if (typeof ack !== 'function') return;
 
@@ -402,7 +428,8 @@ leaveRoom(socket);
 
 if (rooms.size >= MAX_ROOMS) return ack({ ok: false, error: 'busy' });
 
-ack(enterRoom(socket, newRoom('private', hello.map), hello));
+const type = msg.open === true ? 'public' : 'private';
+ack(enterRoom(socket, newRoom(type, hello.map), hello));
 });
 
 socket.on('room:join', (msg, ack) => {
@@ -422,7 +449,7 @@ return ack({ ok: false, error: 'bad_code' });
 
 const room = rooms.get(code);
 
-if (!room || room.type !== 'private') {
+if (!room) {
 noteJoinFail(ip);
 return ack({ ok: false, error: 'not_found' });
 }
