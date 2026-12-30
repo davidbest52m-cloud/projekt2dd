@@ -247,7 +247,42 @@ function createAccounts({ clientIp }) {
 
   const dummyHash = hashPassword(crypto.randomBytes(16).toString('hex'));
 
+  /* ---------- таблица лидеров ---------- */
+  const BOARDS = ['earned', 'tricks', 'best'];
+  let boardCache = null, boardUntil = 0;
+  async function loadBoards() {
+    const { rows } = await pool.query('SELECT u.id, u.nick, u.is_tester, p.state FROM users u JOIN progress p ON p.user_id = u.id ORDER BY u.id');
+    const players = rows.filter(r => !isTester(r)).map(r => ({ id: String(r.id), nick: r.nick, stats: S.publicState(r.state).stats }));
+    const boards = {};
+    for (const k of BOARDS) {
+      boards[k] = players.map(p => ({ id: p.id, nick: p.nick, value: Number(p.stats[k]) || 0 }))
+        .filter(p => p.value > 0).sort((a, b) => b.value - a.value);
+    }
+    return boards;
+  }
+  /* считается не чаще раза в 15 с, сколько бы игроков ни открыли таблицу */
+  function boards() {
+    if (!boardCache || Date.now() > boardUntil) {
+      boardUntil = Date.now() + 15000;
+      boardCache = loadBoards().catch(e => { boardCache = null; throw e; });
+    }
+    return boardCache;
+  }
+
   const routes = {
+    async 'GET /api/leaderboard'(b, ctx) {
+      if (limited('board:' + ctx.ip, 60, 60000)) throw new ApiError(429, 'rate_limited');
+      const user = ctx.token ? await userByToken(ctx.token) : null;
+      const all = await boards();
+      const top = {}, me = {};
+      for (const k of BOARDS) {
+        top[k] = all[k].slice(0, 50).map(p => ({ nick: p.nick, value: p.value, me: !!user && p.id === String(user.id) }));
+        const i = user ? all[k].findIndex(p => p.id === String(user.id)) : -1;
+        me[k] = i < 0 ? null : { place: i + 1, nick: all[k][i].nick, value: all[k][i].value };
+      }
+      return { top, me, tester: !!user && isTester(user) };
+    },
+
     async 'POST /api/register'(b, ctx) {
       const { nick, password, key } = credentials(b);
       if (limited('reg:' + ctx.ip, envNum('REGISTER_LIMIT', 10), 3600000)) throw new ApiError(429, 'rate_limited');
