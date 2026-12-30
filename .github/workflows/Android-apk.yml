@@ -9,10 +9,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download project
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -23,7 +23,10 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Prepare game
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare Capacitor
         run: |
           mkdir -p apk-build/www
           cp game/index.html apk-build/www/index.html
@@ -31,7 +34,7 @@ jobs:
           npm init -y
           npm install @capacitor/core@7 @capacitor/android@7
           npm install -D @capacitor/cli@7
-          npx cap init "Pitbike Wheelie" "com.pitbikewheelie.game" --web-dir www
+          printf '{"appId":"com.pitbikewheelie.game","appName":"Pitbike Wheelie","webDir":"www"}' > capacitor.config.json
           npx cap add android
           npx cap sync android
 
@@ -46,4 +49,3 @@ jobs:
         with:
           name: Pitbike-Wheelie-APK
           path: apk-build/android/app/build/outputs/apk/debug/app-debug.apk
-
