@@ -35,7 +35,7 @@ jobs:
       - name: Prepare Capacitor
         run: |
           mkdir -p apk-build/www
-          cp game/index.html apk-build/www/index.html
+          cp server/Game/index.html apk-build/www/index.html
           cd apk-build
           npm init -y
           npm install @capacitor/core@7 @capacitor/android@7
